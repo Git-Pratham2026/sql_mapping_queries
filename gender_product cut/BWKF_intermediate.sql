@@ -809,6 +809,7 @@ create table DS_bulk_Sales as
     order_date,
     gender,
     subclass,
+    channel_clean,
    COALESCE(SUM(quantity) FILTER (WHERE 
         UPPER(TRIM(state)) IN ('KARNATAKA', 'BANGALORE')), 0) AS Karnataka,
     
@@ -855,23 +856,23 @@ create table DS_bulk_Sales as
         UPPER(TRIM(state)) IN ('ASSAM', 'MEGHALAYA', 'TRIPURA', 'ARUNACHAL PRADESH', 'NAGALAND', 'MANIPUR', 'MIZORAM', 'SIKKIM')), 0) AS NE
   FROM bewakoof_orders.bewakoof_bulk_sales_apr2024_oct2025
   WHERE order_date BETWEEN '2024-01-01' AND '2025-09-30'
-  GROUP BY order_date,subclass, gender
+  GROUP BY order_date,subclass, gender, channel_clean
 ),
 unpivoted as (
-SELECT gender,order_date AS "Date", 'APT' AS "Geo",subclass, APT AS metric FROM base
-  UNION ALL SELECT gender,order_date, 'Maha',subclass,  Maha FROM base
-  UNION ALL SELECT gender,order_date, 'Karnataka',subclass,  Karnataka FROM base
-  UNION ALL SELECT gender,order_date, 'Delhi_UP_H',subclass,  Delhi_UP_H FROM base
-  UNION ALL SELECT gender,order_date, 'Tamil_Nadu',subclass,  Tamil_Nadu FROM base
-  UNION ALL SELECT gender,order_date, 'Gujarat',subclass,  Gujarat FROM base
-  UNION ALL SELECT gender,order_date, 'West_Bengal',subclass,  West_Bengal FROM base
-  UNION ALL SELECT gender,order_date, 'PB_HP_JK',subclass,  PB_HP_JK FROM base
-  UNION ALL SELECT gender,order_date, 'Rajasthan',subclass,  Rajasthan FROM base
-  UNION ALL SELECT gender,order_date, 'Kerala',subclass,  Kerala FROM base
-  UNION ALL SELECT gender,order_date, 'MP',subclass,  MP FROM base
-  UNION ALL SELECT gender,order_date, 'Odisha',subclass,  Odisha FROM base
-  UNION ALL SELECT gender,order_date, 'NE',subclass,  NE FROM base
-  UNION ALL SELECT gender,order_date, 'BiharJ',subclass,  BiharJ FROM base
+SELECT channel_clean,gender,order_date AS "Date", 'APT' AS "Geo",subclass, APT AS metric FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Maha',subclass,  Maha FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Karnataka',subclass,  Karnataka FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Delhi_UP_H',subclass,  Delhi_UP_H FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Tamil_Nadu',subclass,  Tamil_Nadu FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Gujarat',subclass,  Gujarat FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'West_Bengal',subclass,  West_Bengal FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'PB_HP_JK',subclass,  PB_HP_JK FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Rajasthan',subclass,  Rajasthan FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Kerala',subclass,  Kerala FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'MP',subclass,  MP FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'Odisha',subclass,  Odisha FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'NE',subclass,  NE FROM base
+  UNION ALL SELECT channel_clean,gender,order_date, 'BiharJ',subclass,  BiharJ FROM base
 ),
 categorized AS (
   SELECT 
@@ -889,12 +890,207 @@ categorized AS (
          'top & shorts set', 'vest' ) then 'other'
       else 'other_unmapped'
     END AS campaign_group,
-    metric,gender
+    metric,gender,channel_clean
   FROM unpivoted
 )
 SELECT 
   "Date",
   "Geo",
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_shirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_shirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_shirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_winter_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_winter_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_winter,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_unisex,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof'  THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_shirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_shirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_shirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_winter_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_winter_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_winter,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_unisex,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra'  THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_shirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_shirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_shirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_winter_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_winter_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_winter,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_unisex,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon'  THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_shirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_shirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_shirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_winter_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_winter_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_winter,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_male,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_female,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_unisex,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart'  THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_shirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_shirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_shirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_winter_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_winter_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_winter,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped_unisex,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_male,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_female,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_unisex,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart')  THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales,
+
   COALESCE(SUM(CASE WHEN gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bulk_sales_denim_male,
   COALESCE(SUM(CASE WHEN gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bulk_sales_denim_female,
   COALESCE(SUM(CASE WHEN gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bulk_sales_denim_unisex,
@@ -925,12 +1121,13 @@ SELECT
 
   COALESCE(SUM(CASE WHEN gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_male,
   COALESCE(SUM(CASE WHEN gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_female,
-  COALESCE(SUM(CASE WHEN gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_na,
+  COALESCE(SUM(CASE WHEN gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_unisex,
   COALESCE(SUM(CASE WHEN campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped,
 
   COALESCE(SUM(CASE WHEN gender = 'Men' THEN metric ELSE 0 END), 0) AS bulk_sales_male,
   COALESCE(SUM(CASE WHEN gender = 'Women' THEN metric ELSE 0 END), 0) AS bulk_sales_female,
   COALESCE(SUM(CASE WHEN gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS bulk_sales_unisex,
+
   sum(metric) as bulk_sales_all
 FROM categorized
 GROUP BY "Date", "Geo"
@@ -1236,12 +1433,208 @@ create table DS_bulk_Sales_nogeo as
       else 'other_unmapped'
     END AS campaign_group,
     quantity as metric,
-    gender
+    gender,channel_clean
   FROM bewakoof_orders.bewakoof_bulk_sales_apr2024_oct2025
   WHERE order_date BETWEEN '2024-01-01' AND '2025-09-30' and state is null
 )
 SELECT 
   "Date",
+  
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_denim_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_pant_and_cargos_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_shirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_shirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_shirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_tshirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_winter_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_winter_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_winter_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_other_unmapped_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_unisex_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Bewakoof'  THEN metric ELSE 0 END), 0) AS bewakoof_bulk_sales_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_denim_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_pant_and_cargos_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_shirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_shirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_shirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_tshirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_winter_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_winter_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_winter_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_other_unmapped_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_unisex_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Myntra'  THEN metric ELSE 0 END), 0) AS Myntra_bulk_sales_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_denim_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_pant_and_cargos_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_shirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_shirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_shirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_tshirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_winter_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_winter_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_winter_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_other_unmapped_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_unisex_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Amazon'  THEN metric ELSE 0 END), 0) AS Amazon_bulk_sales_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_denim_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_pant_and_cargos_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_shirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_shirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_shirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_tshirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_winter_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_winter_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_winter_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_other_unmapped_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Men' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender = 'Women' THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart' AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_unisex_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean = 'Flipkart'  THEN metric ELSE 0 END), 0) AS flipkart_bulk_sales_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_denim_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_pant_and_cargos_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_shirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_shirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_shirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_tshirt_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_winter_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_winter_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_winter_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped_unisex_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_other_unmapped_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Men' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_male_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender = 'Women' THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_female_national,
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart') AND gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_unisex_national,
+
+  COALESCE(SUM(CASE WHEN channel_clean NOT IN ('Bewakoof','Myntra','Amazon','Flipkart')  THEN metric ELSE 0 END), 0) AS other_channel_bulk_sales_national,
+
   COALESCE(SUM(CASE WHEN gender = 'Men' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bulk_sales_denim_male_national,
   COALESCE(SUM(CASE WHEN gender = 'Women' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bulk_sales_denim_female_national,
   COALESCE(SUM(CASE WHEN gender not in ('Men','Women') and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS bulk_sales_denim_unisex_national,
@@ -1272,12 +1665,13 @@ SELECT
 
   COALESCE(SUM(CASE WHEN gender = 'Men' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_male_national,
   COALESCE(SUM(CASE WHEN gender = 'Women' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_female_national,
-  COALESCE(SUM(CASE WHEN gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_na_national,
+  COALESCE(SUM(CASE WHEN gender not in ('Men','Women') and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_unisex_national,
   COALESCE(SUM(CASE WHEN campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS bulk_sales_other_unmapped_national,
 
   COALESCE(SUM(CASE WHEN gender = 'Men' THEN metric ELSE 0 END), 0) AS bulk_sales_male_national,
   COALESCE(SUM(CASE WHEN gender = 'Women' THEN metric ELSE 0 END), 0) AS bulk_sales_female_national,
   COALESCE(SUM(CASE WHEN gender not in ('Men','Women') THEN metric ELSE 0 END), 0) AS bulk_sales_unisex_national,
+
   sum(metric) as bulk_sales_all_national
 FROM categorized
 GROUP BY "Date"

@@ -1067,6 +1067,196 @@ step7 AS (
     d1.whatsapp,
     d1.journey_spends,
 
+    COALESCE(d2.bewakoof_bulk_sales_denim_male, 0) AS bewakoof_bulk_sales_denim_male,
+    COALESCE(d2.bewakoof_bulk_sales_denim_female, 0) AS bewakoof_bulk_sales_denim_female,
+    COALESCE(d2.bewakoof_bulk_sales_denim_unisex, 0) AS bewakoof_bulk_sales_denim_unisex,
+    COALESCE(d2.bewakoof_bulk_sales_denim, 0) AS bewakoof_bulk_sales_denim,
+
+    COALESCE(d2.bewakoof_bulk_sales_pant_and_cargos_male, 0) AS bewakoof_bulk_sales_pant_and_cargos_male,
+    COALESCE(d2.bewakoof_bulk_sales_pant_and_cargos_female, 0) AS bewakoof_bulk_sales_pant_and_cargos_female,
+    COALESCE(d2.bewakoof_bulk_sales_pant_and_cargos_unisex, 0) AS bewakoof_bulk_sales_pant_and_cargos_unisex,
+    COALESCE(d2.bewakoof_bulk_sales_pant_and_cargos, 0) AS bewakoof_bulk_sales_pant_and_cargos,
+
+    COALESCE(d2.bewakoof_bulk_sales_shirt_male, 0) AS bewakoof_bulk_sales_shirt_male,
+    COALESCE(d2.bewakoof_bulk_sales_shirt_female, 0) AS bewakoof_bulk_sales_shirt_female,
+    COALESCE(d2.bewakoof_bulk_sales_shirt, 0) AS bewakoof_bulk_sales_shirt,
+
+    COALESCE(d2.bewakoof_bulk_sales_tshirt_male, 0) AS bewakoof_bulk_sales_tshirt_male,
+    COALESCE(d2.bewakoof_bulk_sales_tshirt_female, 0) AS bewakoof_bulk_sales_tshirt_female,
+    COALESCE(d2.bewakoof_bulk_sales_tshirt_unisex, 0) AS bewakoof_bulk_sales_tshirt_unisex,
+    COALESCE(d2.bewakoof_bulk_sales_tshirt, 0) AS bewakoof_bulk_sales_tshirt,
+
+    COALESCE(d2.bewakoof_bulk_sales_winter_male, 0) AS bewakoof_bulk_sales_winter_male,
+    COALESCE(d2.bewakoof_bulk_sales_winter_female, 0) AS bewakoof_bulk_sales_winter_female,
+    COALESCE(d2.bewakoof_bulk_sales_winter, 0) AS bewakoof_bulk_sales_winter,
+
+    COALESCE(d2.bewakoof_bulk_sales_other_male, 0) AS bewakoof_bulk_sales_other_male,
+    COALESCE(d2.bewakoof_bulk_sales_other_female, 0) AS bewakoof_bulk_sales_other_female,
+    COALESCE(d2.bewakoof_bulk_sales_other_unisex, 0) AS bewakoof_bulk_sales_other_unisex,
+    COALESCE(d2.bewakoof_bulk_sales_other, 0) AS bewakoof_bulk_sales_other,
+
+    COALESCE(d2.bewakoof_bulk_sales_other_unmapped_male, 0) AS bewakoof_bulk_sales_other_unmapped_male,
+    COALESCE(d2.bewakoof_bulk_sales_other_unmapped_female, 0) AS bewakoof_bulk_sales_other_unmapped_female,
+    COALESCE(d2.bewakoof_bulk_sales_other_unmapped_unisex, 0) AS bewakoof_bulk_sales_other_unmapped_unisex,
+    COALESCE(d2.bewakoof_bulk_sales_other_unmapped, 0) AS bewakoof_bulk_sales_other_unmapped,
+
+    COALESCE(d2.bewakoof_bulk_sales_male, 0) AS bewakoof_bulk_sales_male,
+    COALESCE(d2.bewakoof_bulk_sales_female, 0) AS bewakoof_bulk_sales_female,
+    COALESCE(d2.bewakoof_bulk_sales_unisex, 0) AS bewakoof_bulk_sales_unisex,
+    COALESCE(d2.bewakoof_bulk_sales, 0) AS bewakoof_bulk_sales_all,
+
+    COALESCE(d2.myntra_bulk_sales_denim_male, 0) AS myntra_bulk_sales_denim_male,
+    COALESCE(d2.myntra_bulk_sales_denim_female, 0) AS myntra_bulk_sales_denim_female,
+    COALESCE(d2.myntra_bulk_sales_denim_unisex, 0) AS myntra_bulk_sales_denim_unisex,
+    COALESCE(d2.myntra_bulk_sales_denim, 0) AS myntra_bulk_sales_denim,
+
+    COALESCE(d2.myntra_bulk_sales_pant_and_cargos_male, 0) AS myntra_bulk_sales_pant_and_cargos_male,
+    COALESCE(d2.myntra_bulk_sales_pant_and_cargos_female, 0) AS myntra_bulk_sales_pant_and_cargos_female,
+    COALESCE(d2.myntra_bulk_sales_pant_and_cargos_unisex, 0) AS myntra_bulk_sales_pant_and_cargos_unisex,
+    COALESCE(d2.myntra_bulk_sales_pant_and_cargos, 0) AS myntra_bulk_sales_pant_and_cargos,
+
+    COALESCE(d2.myntra_bulk_sales_shirt_male, 0) AS myntra_bulk_sales_shirt_male,
+    COALESCE(d2.myntra_bulk_sales_shirt_female, 0) AS myntra_bulk_sales_shirt_female,
+    COALESCE(d2.myntra_bulk_sales_shirt, 0) AS myntra_bulk_sales_shirt,
+
+    COALESCE(d2.myntra_bulk_sales_tshirt_male, 0) AS myntra_bulk_sales_tshirt_male,
+    COALESCE(d2.myntra_bulk_sales_tshirt_female, 0) AS myntra_bulk_sales_tshirt_female,
+    COALESCE(d2.myntra_bulk_sales_tshirt_unisex, 0) AS myntra_bulk_sales_tshirt_unisex,
+    COALESCE(d2.myntra_bulk_sales_tshirt, 0) AS myntra_bulk_sales_tshirt,
+
+    COALESCE(d2.myntra_bulk_sales_winter_male, 0) AS myntra_bulk_sales_winter_male,
+    COALESCE(d2.myntra_bulk_sales_winter_female, 0) AS myntra_bulk_sales_winter_female,
+    COALESCE(d2.myntra_bulk_sales_winter, 0) AS myntra_bulk_sales_winter,
+
+    COALESCE(d2.myntra_bulk_sales_other_male, 0) AS myntra_bulk_sales_other_male,
+    COALESCE(d2.myntra_bulk_sales_other_female, 0) AS myntra_bulk_sales_other_female,
+    COALESCE(d2.myntra_bulk_sales_other_unisex, 0) AS myntra_bulk_sales_other_unisex,
+    COALESCE(d2.myntra_bulk_sales_other, 0) AS myntra_bulk_sales_other,
+
+    COALESCE(d2.myntra_bulk_sales_other_unmapped_male, 0) AS myntra_bulk_sales_other_unmapped_male,
+    COALESCE(d2.myntra_bulk_sales_other_unmapped_female, 0) AS myntra_bulk_sales_other_unmapped_female,
+    COALESCE(d2.myntra_bulk_sales_other_unmapped_unisex, 0) AS myntra_bulk_sales_other_unmapped_unisex,
+    COALESCE(d2.myntra_bulk_sales_other_unmapped, 0) AS myntra_bulk_sales_other_unmapped,
+
+    COALESCE(d2.myntra_bulk_sales_male, 0) AS myntra_bulk_sales_male,
+    COALESCE(d2.myntra_bulk_sales_female, 0) AS myntra_bulk_sales_female,
+    COALESCE(d2.myntra_bulk_sales_unisex, 0) AS myntra_bulk_sales_unisex,
+    COALESCE(d2.myntra_bulk_sales, 0) AS myntra_bulk_sales_all,
+
+    COALESCE(d2.amazon_bulk_sales_denim_male, 0) AS amazon_bulk_sales_denim_male,
+    COALESCE(d2.amazon_bulk_sales_denim_female, 0) AS amazon_bulk_sales_denim_female,
+    COALESCE(d2.amazon_bulk_sales_denim_unisex, 0) AS amazon_bulk_sales_denim_unisex,
+    COALESCE(d2.amazon_bulk_sales_denim, 0) AS amazon_bulk_sales_denim,
+
+    COALESCE(d2.amazon_bulk_sales_pant_and_cargos_male, 0) AS amazon_bulk_sales_pant_and_cargos_male,
+    COALESCE(d2.amazon_bulk_sales_pant_and_cargos_female, 0) AS amazon_bulk_sales_pant_and_cargos_female,
+    COALESCE(d2.amazon_bulk_sales_pant_and_cargos_unisex, 0) AS amazon_bulk_sales_pant_and_cargos_unisex,
+    COALESCE(d2.amazon_bulk_sales_pant_and_cargos, 0) AS amazon_bulk_sales_pant_and_cargos,
+
+    COALESCE(d2.amazon_bulk_sales_shirt_male, 0) AS amazon_bulk_sales_shirt_male,
+    COALESCE(d2.amazon_bulk_sales_shirt_female, 0) AS amazon_bulk_sales_shirt_female,
+    COALESCE(d2.amazon_bulk_sales_shirt, 0) AS amazon_bulk_sales_shirt,
+
+    COALESCE(d2.amazon_bulk_sales_tshirt_male, 0) AS amazon_bulk_sales_tshirt_male,
+    COALESCE(d2.amazon_bulk_sales_tshirt_female, 0) AS amazon_bulk_sales_tshirt_female,
+    COALESCE(d2.amazon_bulk_sales_tshirt_unisex, 0) AS amazon_bulk_sales_tshirt_unisex,
+    COALESCE(d2.amazon_bulk_sales_tshirt, 0) AS amazon_bulk_sales_tshirt,
+
+    COALESCE(d2.amazon_bulk_sales_winter_male, 0) AS amazon_bulk_sales_winter_male,
+    COALESCE(d2.amazon_bulk_sales_winter_female, 0) AS amazon_bulk_sales_winter_female,
+    COALESCE(d2.amazon_bulk_sales_winter, 0) AS amazon_bulk_sales_winter,
+
+    COALESCE(d2.amazon_bulk_sales_other_male, 0) AS amazon_bulk_sales_other_male,
+    COALESCE(d2.amazon_bulk_sales_other_female, 0) AS amazon_bulk_sales_other_female,
+    COALESCE(d2.amazon_bulk_sales_other_unisex, 0) AS amazon_bulk_sales_other_unisex,
+    COALESCE(d2.amazon_bulk_sales_other, 0) AS amazon_bulk_sales_other,
+
+    COALESCE(d2.amazon_bulk_sales_other_unmapped_male, 0) AS amazon_bulk_sales_other_unmapped_male,
+    COALESCE(d2.amazon_bulk_sales_other_unmapped_female, 0) AS amazon_bulk_sales_other_unmapped_female,
+    COALESCE(d2.amazon_bulk_sales_other_unmapped_unisex, 0) AS amazon_bulk_sales_other_unmapped_unisex,
+    COALESCE(d2.amazon_bulk_sales_other_unmapped, 0) AS amazon_bulk_sales_other_unmapped,
+
+    COALESCE(d2.amazon_bulk_sales_male, 0) AS amazon_bulk_sales_male,
+    COALESCE(d2.amazon_bulk_sales_female, 0) AS amazon_bulk_sales_female,
+    COALESCE(d2.amazon_bulk_sales_unisex, 0) AS amazon_bulk_sales_unisex,
+    COALESCE(d2.amazon_bulk_sales, 0) AS amazon_bulk_sales_all,
+
+    COALESCE(d2.flipkart_bulk_sales_denim_male, 0) AS flipkart_bulk_sales_denim_male,
+    COALESCE(d2.flipkart_bulk_sales_denim_female, 0) AS flipkart_bulk_sales_denim_female,
+    COALESCE(d2.flipkart_bulk_sales_denim_unisex, 0) AS flipkart_bulk_sales_denim_unisex,
+    COALESCE(d2.flipkart_bulk_sales_denim, 0) AS flipkart_bulk_sales_denim,
+
+    COALESCE(d2.flipkart_bulk_sales_pant_and_cargos_male, 0) AS flipkart_bulk_sales_pant_and_cargos_male,
+    COALESCE(d2.flipkart_bulk_sales_pant_and_cargos_female, 0) AS flipkart_bulk_sales_pant_and_cargos_female,
+    COALESCE(d2.flipkart_bulk_sales_pant_and_cargos_unisex, 0) AS flipkart_bulk_sales_pant_and_cargos_unisex,
+    COALESCE(d2.flipkart_bulk_sales_pant_and_cargos, 0) AS flipkart_bulk_sales_pant_and_cargos,
+
+    COALESCE(d2.flipkart_bulk_sales_shirt_male, 0) AS flipkart_bulk_sales_shirt_male,
+    COALESCE(d2.flipkart_bulk_sales_shirt_female, 0) AS flipkart_bulk_sales_shirt_female,
+    COALESCE(d2.flipkart_bulk_sales_shirt, 0) AS flipkart_bulk_sales_shirt,
+
+    COALESCE(d2.flipkart_bulk_sales_tshirt_male, 0) AS flipkart_bulk_sales_tshirt_male,
+    COALESCE(d2.flipkart_bulk_sales_tshirt_female, 0) AS flipkart_bulk_sales_tshirt_female,
+    COALESCE(d2.flipkart_bulk_sales_tshirt_unisex, 0) AS flipkart_bulk_sales_tshirt_unisex,
+    COALESCE(d2.flipkart_bulk_sales_tshirt, 0) AS flipkart_bulk_sales_tshirt,
+
+    COALESCE(d2.flipkart_bulk_sales_winter_male, 0) AS flipkart_bulk_sales_winter_male,
+    COALESCE(d2.flipkart_bulk_sales_winter_female, 0) AS flipkart_bulk_sales_winter_female,
+    COALESCE(d2.flipkart_bulk_sales_winter, 0) AS flipkart_bulk_sales_winter,
+
+    COALESCE(d2.flipkart_bulk_sales_other_male, 0) AS flipkart_bulk_sales_other_male,
+    COALESCE(d2.flipkart_bulk_sales_other_female, 0) AS flipkart_bulk_sales_other_female,
+    COALESCE(d2.flipkart_bulk_sales_other_unisex, 0) AS flipkart_bulk_sales_other_unisex,
+    COALESCE(d2.flipkart_bulk_sales_other, 0) AS flipkart_bulk_sales_other,
+
+    COALESCE(d2.flipkart_bulk_sales_other_unmapped_male, 0) AS flipkart_bulk_sales_other_unmapped_male,
+    COALESCE(d2.flipkart_bulk_sales_other_unmapped_female, 0) AS flipkart_bulk_sales_other_unmapped_female,
+    COALESCE(d2.flipkart_bulk_sales_other_unmapped_unisex, 0) AS flipkart_bulk_sales_other_unmapped_unisex,
+    COALESCE(d2.flipkart_bulk_sales_other_unmapped, 0) AS flipkart_bulk_sales_other_unmapped,
+
+    COALESCE(d2.flipkart_bulk_sales_male, 0) AS flipkart_bulk_sales_male,
+    COALESCE(d2.flipkart_bulk_sales_female, 0) AS flipkart_bulk_sales_female,
+    COALESCE(d2.flipkart_bulk_sales_unisex, 0) AS flipkart_bulk_sales_unisex,
+    COALESCE(d2.flipkart_bulk_sales, 0) AS flipkart_bulk_sales_all,
+
+    COALESCE(d2.other_channel_bulk_sales_denim_male, 0) AS other_channel_bulk_sales_denim_male,
+    COALESCE(d2.other_channel_bulk_sales_denim_female, 0) AS other_channel_bulk_sales_denim_female,
+    COALESCE(d2.other_channel_bulk_sales_denim_unisex, 0) AS other_channel_bulk_sales_denim_unisex,
+    COALESCE(d2.other_channel_bulk_sales_denim, 0) AS other_channel_bulk_sales_denim,
+
+    COALESCE(d2.other_channel_bulk_sales_pant_and_cargos_male, 0) AS other_channel_bulk_sales_pant_and_cargos_male,
+    COALESCE(d2.other_channel_bulk_sales_pant_and_cargos_female, 0) AS other_channel_bulk_sales_pant_and_cargos_female,
+    COALESCE(d2.other_channel_bulk_sales_pant_and_cargos_unisex, 0) AS other_channel_bulk_sales_pant_and_cargos_unisex,
+    COALESCE(d2.other_channel_bulk_sales_pant_and_cargos, 0) AS other_channel_bulk_sales_pant_and_cargos,
+
+    COALESCE(d2.other_channel_bulk_sales_shirt_male, 0) AS other_channel_bulk_sales_shirt_male,
+    COALESCE(d2.other_channel_bulk_sales_shirt_female, 0) AS other_channel_bulk_sales_shirt_female,
+    COALESCE(d2.other_channel_bulk_sales_shirt, 0) AS other_channel_bulk_sales_shirt,
+
+    COALESCE(d2.other_channel_bulk_sales_tshirt_male, 0) AS other_channel_bulk_sales_tshirt_male,
+    COALESCE(d2.other_channel_bulk_sales_tshirt_female, 0) AS other_channel_bulk_sales_tshirt_female,
+    COALESCE(d2.other_channel_bulk_sales_tshirt_unisex, 0) AS other_channel_bulk_sales_tshirt_unisex,
+    COALESCE(d2.other_channel_bulk_sales_tshirt, 0) AS other_channel_bulk_sales_tshirt,
+
+    COALESCE(d2.other_channel_bulk_sales_winter_male, 0) AS other_channel_bulk_sales_winter_male,
+    COALESCE(d2.other_channel_bulk_sales_winter_female, 0) AS other_channel_bulk_sales_winter_female,
+    COALESCE(d2.other_channel_bulk_sales_winter, 0) AS other_channel_bulk_sales_winter,
+
+    COALESCE(d2.other_channel_bulk_sales_other_male, 0) AS other_channel_bulk_sales_other_male,
+    COALESCE(d2.other_channel_bulk_sales_other_female, 0) AS other_channel_bulk_sales_other_female,
+    COALESCE(d2.other_channel_bulk_sales_other_unisex, 0) AS other_channel_bulk_sales_other_unisex,
+    COALESCE(d2.other_channel_bulk_sales_other, 0) AS other_channel_bulk_sales_other,
+
+    COALESCE(d2.other_channel_bulk_sales_other_unmapped_male, 0) AS other_channel_bulk_sales_other_unmapped_male,
+    COALESCE(d2.other_channel_bulk_sales_other_unmapped_female, 0) AS other_channel_bulk_sales_other_unmapped_female,
+    COALESCE(d2.other_channel_bulk_sales_other_unmapped_unisex, 0) AS other_channel_bulk_sales_other_unmapped_unisex,
+    COALESCE(d2.other_channel_bulk_sales_other_unmapped, 0) AS other_channel_bulk_sales_other_unmapped,
+
+    COALESCE(d2.other_channel_bulk_sales_male, 0) AS other_channel_bulk_sales_male,
+    COALESCE(d2.other_channel_bulk_sales_female, 0) AS other_channel_bulk_sales_female,
+    COALESCE(d2.other_channel_bulk_sales_unisex, 0) AS other_channel_bulk_sales_unisex,
+    COALESCE(d2.other_channel_bulk_sales, 0) AS other_channel_bulk_sales_all,
+
     COALESCE(d2.bulk_sales_denim_male, 0) AS bulk_sales_denim_male,
     COALESCE(d2.bulk_sales_denim_female, 0) AS bulk_sales_denim_female,
     COALESCE(d2.bulk_sales_denim_unisex, 0) AS bulk_sales_denim_unisex,
@@ -1097,7 +1287,7 @@ step7 AS (
 
     COALESCE(d2.bulk_sales_other_unmapped_male, 0) AS bulk_sales_other_unmapped_male,
     COALESCE(d2.bulk_sales_other_unmapped_female, 0) AS bulk_sales_other_unmapped_female,
-    COALESCE(d2.bulk_sales_other_unmapped_na, 0) AS bulk_sales_other_unmapped_na,
+    COALESCE(d2.bulk_sales_other_unmapped_unisex, 0) AS bulk_sales_other_unmapped_unisex,
     COALESCE(d2.bulk_sales_other_unmapped, 0) AS bulk_sales_other_unmapped,
 
     COALESCE(d2.bulk_sales_male, 0) AS bulk_sales_male,
@@ -1405,6 +1595,196 @@ step8 AS (
     d1.whatsapp,
     d1.journey_spends,
 
+    d1.bewakoof_bulk_sales_denim_male,
+    d1.bewakoof_bulk_sales_denim_female,
+    d1.bewakoof_bulk_sales_denim_unisex,
+    d1.bewakoof_bulk_sales_denim,
+
+    d1.bewakoof_bulk_sales_pant_and_cargos_male,
+    d1.bewakoof_bulk_sales_pant_and_cargos_female,
+    d1.bewakoof_bulk_sales_pant_and_cargos_unisex,
+    d1.bewakoof_bulk_sales_pant_and_cargos,
+
+    d1.bewakoof_bulk_sales_shirt_male,
+    d1.bewakoof_bulk_sales_shirt_female,
+    d1.bewakoof_bulk_sales_shirt,
+
+    d1.bewakoof_bulk_sales_tshirt_male,
+    d1.bewakoof_bulk_sales_tshirt_female,
+    d1.bewakoof_bulk_sales_tshirt_unisex,
+    d1.bewakoof_bulk_sales_tshirt,
+
+    d1.bewakoof_bulk_sales_winter_male,
+    d1.bewakoof_bulk_sales_winter_female,
+    d1.bewakoof_bulk_sales_winter,
+
+    d1.bewakoof_bulk_sales_other_male,
+    d1.bewakoof_bulk_sales_other_female,
+    d1.bewakoof_bulk_sales_other_unisex,
+    d1.bewakoof_bulk_sales_other,
+
+    d1.bewakoof_bulk_sales_other_unmapped_male,
+    d1.bewakoof_bulk_sales_other_unmapped_female,
+    d1.bewakoof_bulk_sales_other_unmapped_unisex,
+    d1.bewakoof_bulk_sales_other_unmapped,
+
+    d1.bewakoof_bulk_sales_male,
+    d1.bewakoof_bulk_sales_female,
+    d1.bewakoof_bulk_sales_unisex,
+    d1.bewakoof_bulk_sales_all,
+
+    d1.myntra_bulk_sales_denim_male,
+    d1.myntra_bulk_sales_denim_female,
+    d1.myntra_bulk_sales_denim_unisex,
+    d1.myntra_bulk_sales_denim,
+
+    d1.myntra_bulk_sales_pant_and_cargos_male,
+    d1.myntra_bulk_sales_pant_and_cargos_female,
+    d1.myntra_bulk_sales_pant_and_cargos_unisex,
+    d1.myntra_bulk_sales_pant_and_cargos,
+
+    d1.myntra_bulk_sales_shirt_male,
+    d1.myntra_bulk_sales_shirt_female,
+    d1.myntra_bulk_sales_shirt,
+
+    d1.myntra_bulk_sales_tshirt_male,
+    d1.myntra_bulk_sales_tshirt_female,
+    d1.myntra_bulk_sales_tshirt_unisex,
+    d1.myntra_bulk_sales_tshirt,
+
+    d1.myntra_bulk_sales_winter_male,
+    d1.myntra_bulk_sales_winter_female,
+    d1.myntra_bulk_sales_winter,
+
+    d1.myntra_bulk_sales_other_male,
+    d1.myntra_bulk_sales_other_female,
+    d1.myntra_bulk_sales_other_unisex,
+    d1.myntra_bulk_sales_other,
+
+    d1.myntra_bulk_sales_other_unmapped_male,
+    d1.myntra_bulk_sales_other_unmapped_female,
+    d1.myntra_bulk_sales_other_unmapped_unisex,
+    d1.myntra_bulk_sales_other_unmapped,
+
+    d1.myntra_bulk_sales_male,
+    d1.myntra_bulk_sales_female,
+    d1.myntra_bulk_sales_unisex,
+    d1.myntra_bulk_sales_all,
+
+    d1.amazon_bulk_sales_denim_male,
+    d1.amazon_bulk_sales_denim_female,
+    d1.amazon_bulk_sales_denim_unisex,
+    d1.amazon_bulk_sales_denim,
+
+    d1.amazon_bulk_sales_pant_and_cargos_male,
+    d1.amazon_bulk_sales_pant_and_cargos_female,
+    d1.amazon_bulk_sales_pant_and_cargos_unisex,
+    d1.amazon_bulk_sales_pant_and_cargos,
+
+    d1.amazon_bulk_sales_shirt_male,
+    d1.amazon_bulk_sales_shirt_female,
+    d1.amazon_bulk_sales_shirt,
+
+    d1.amazon_bulk_sales_tshirt_male,
+    d1.amazon_bulk_sales_tshirt_female,
+    d1.amazon_bulk_sales_tshirt_unisex,
+    d1.amazon_bulk_sales_tshirt,
+
+    d1.amazon_bulk_sales_winter_male,
+    d1.amazon_bulk_sales_winter_female,
+    d1.amazon_bulk_sales_winter,
+
+    d1.amazon_bulk_sales_other_male,
+    d1.amazon_bulk_sales_other_female,
+    d1.amazon_bulk_sales_other_unisex,
+    d1.amazon_bulk_sales_other,
+
+    d1.amazon_bulk_sales_other_unmapped_male,
+    d1.amazon_bulk_sales_other_unmapped_female,
+    d1.amazon_bulk_sales_other_unmapped_unisex,
+    d1.amazon_bulk_sales_other_unmapped,
+
+    d1.amazon_bulk_sales_male,
+    d1.amazon_bulk_sales_female,
+    d1.amazon_bulk_sales_unisex,
+    d1.amazon_bulk_sales_all,
+
+    d1.flipkart_bulk_sales_denim_male,
+    d1.flipkart_bulk_sales_denim_female,
+    d1.flipkart_bulk_sales_denim_unisex,
+    d1.flipkart_bulk_sales_denim,
+
+    d1.flipkart_bulk_sales_pant_and_cargos_male,
+    d1.flipkart_bulk_sales_pant_and_cargos_female,
+    d1.flipkart_bulk_sales_pant_and_cargos_unisex,
+    d1.flipkart_bulk_sales_pant_and_cargos,
+
+    d1.flipkart_bulk_sales_shirt_male,
+    d1.flipkart_bulk_sales_shirt_female,
+    d1.flipkart_bulk_sales_shirt,
+
+    d1.flipkart_bulk_sales_tshirt_male,
+    d1.flipkart_bulk_sales_tshirt_female,
+    d1.flipkart_bulk_sales_tshirt_unisex,
+    d1.flipkart_bulk_sales_tshirt,
+
+    d1.flipkart_bulk_sales_winter_male,
+    d1.flipkart_bulk_sales_winter_female,
+    d1.flipkart_bulk_sales_winter,
+
+    d1.flipkart_bulk_sales_other_male,
+    d1.flipkart_bulk_sales_other_female,
+    d1.flipkart_bulk_sales_other_unisex,
+    d1.flipkart_bulk_sales_other,
+
+    d1.flipkart_bulk_sales_other_unmapped_male,
+    d1.flipkart_bulk_sales_other_unmapped_female,
+    d1.flipkart_bulk_sales_other_unmapped_unisex,
+    d1.flipkart_bulk_sales_other_unmapped,
+
+    d1.flipkart_bulk_sales_male,
+    d1.flipkart_bulk_sales_female,
+    d1.flipkart_bulk_sales_unisex,
+    d1.flipkart_bulk_sales_all,
+
+    d1.other_channel_bulk_sales_denim_male,
+    d1.other_channel_bulk_sales_denim_female,
+    d1.other_channel_bulk_sales_denim_unisex,
+    d1.other_channel_bulk_sales_denim,
+
+    d1.other_channel_bulk_sales_pant_and_cargos_male,
+    d1.other_channel_bulk_sales_pant_and_cargos_female,
+    d1.other_channel_bulk_sales_pant_and_cargos_unisex,
+    d1.other_channel_bulk_sales_pant_and_cargos,
+
+    d1.other_channel_bulk_sales_shirt_male,
+    d1.other_channel_bulk_sales_shirt_female,
+    d1.other_channel_bulk_sales_shirt,
+
+    d1.other_channel_bulk_sales_tshirt_male,
+    d1.other_channel_bulk_sales_tshirt_female,
+    d1.other_channel_bulk_sales_tshirt_unisex,
+    d1.other_channel_bulk_sales_tshirt,
+
+    d1.other_channel_bulk_sales_winter_male,
+    d1.other_channel_bulk_sales_winter_female,
+    d1.other_channel_bulk_sales_winter,
+
+    d1.other_channel_bulk_sales_other_male,
+    d1.other_channel_bulk_sales_other_female,
+    d1.other_channel_bulk_sales_other_unisex,
+    d1.other_channel_bulk_sales_other,
+
+    d1.other_channel_bulk_sales_other_unmapped_male,
+    d1.other_channel_bulk_sales_other_unmapped_female,
+    d1.other_channel_bulk_sales_other_unmapped_unisex,
+    d1.other_channel_bulk_sales_other_unmapped,
+
+    d1.other_channel_bulk_sales_male,
+    d1.other_channel_bulk_sales_female,
+    d1.other_channel_bulk_sales_unisex,
+    d1.other_channel_bulk_sales_all,
+
     d1.bulk_sales_denim_male,
     d1.bulk_sales_denim_female,
     d1.bulk_sales_denim_unisex,
@@ -1435,7 +1815,7 @@ step8 AS (
 
     d1.bulk_sales_other_unmapped_male,
     d1.bulk_sales_other_unmapped_female,
-    d1.bulk_sales_other_unmapped_na,
+    d1.bulk_sales_other_unmapped_unisex,
     d1.bulk_sales_other_unmapped,
 
     d1.bulk_sales_male,
@@ -1783,6 +2163,196 @@ step9 AS (
     d1.whatsapp,
     d1.journey_spends,
 
+    d1.bewakoof_bulk_sales_denim_male,
+    d1.bewakoof_bulk_sales_denim_female,
+    d1.bewakoof_bulk_sales_denim_unisex,
+    d1.bewakoof_bulk_sales_denim,
+
+    d1.bewakoof_bulk_sales_pant_and_cargos_male,
+    d1.bewakoof_bulk_sales_pant_and_cargos_female,
+    d1.bewakoof_bulk_sales_pant_and_cargos_unisex,
+    d1.bewakoof_bulk_sales_pant_and_cargos,
+
+    d1.bewakoof_bulk_sales_shirt_male,
+    d1.bewakoof_bulk_sales_shirt_female,
+    d1.bewakoof_bulk_sales_shirt,
+
+    d1.bewakoof_bulk_sales_tshirt_male,
+    d1.bewakoof_bulk_sales_tshirt_female,
+    d1.bewakoof_bulk_sales_tshirt_unisex,
+    d1.bewakoof_bulk_sales_tshirt,
+
+    d1.bewakoof_bulk_sales_winter_male,
+    d1.bewakoof_bulk_sales_winter_female,
+    d1.bewakoof_bulk_sales_winter,
+
+    d1.bewakoof_bulk_sales_other_male,
+    d1.bewakoof_bulk_sales_other_female,
+    d1.bewakoof_bulk_sales_other_unisex,
+    d1.bewakoof_bulk_sales_other,
+
+    d1.bewakoof_bulk_sales_other_unmapped_male,
+    d1.bewakoof_bulk_sales_other_unmapped_female,
+    d1.bewakoof_bulk_sales_other_unmapped_unisex,
+    d1.bewakoof_bulk_sales_other_unmapped,
+
+    d1.bewakoof_bulk_sales_male,
+    d1.bewakoof_bulk_sales_female,
+    d1.bewakoof_bulk_sales_unisex,
+    d1.bewakoof_bulk_sales_all,
+
+    d1.myntra_bulk_sales_denim_male,
+    d1.myntra_bulk_sales_denim_female,
+    d1.myntra_bulk_sales_denim_unisex,
+    d1.myntra_bulk_sales_denim,
+
+    d1.myntra_bulk_sales_pant_and_cargos_male,
+    d1.myntra_bulk_sales_pant_and_cargos_female,
+    d1.myntra_bulk_sales_pant_and_cargos_unisex,
+    d1.myntra_bulk_sales_pant_and_cargos,
+
+    d1.myntra_bulk_sales_shirt_male,
+    d1.myntra_bulk_sales_shirt_female,
+    d1.myntra_bulk_sales_shirt,
+
+    d1.myntra_bulk_sales_tshirt_male,
+    d1.myntra_bulk_sales_tshirt_female,
+    d1.myntra_bulk_sales_tshirt_unisex,
+    d1.myntra_bulk_sales_tshirt,
+
+    d1.myntra_bulk_sales_winter_male,
+    d1.myntra_bulk_sales_winter_female,
+    d1.myntra_bulk_sales_winter,
+
+    d1.myntra_bulk_sales_other_male,
+    d1.myntra_bulk_sales_other_female,
+    d1.myntra_bulk_sales_other_unisex,
+    d1.myntra_bulk_sales_other,
+
+    d1.myntra_bulk_sales_other_unmapped_male,
+    d1.myntra_bulk_sales_other_unmapped_female,
+    d1.myntra_bulk_sales_other_unmapped_unisex,
+    d1.myntra_bulk_sales_other_unmapped,
+
+    d1.myntra_bulk_sales_male,
+    d1.myntra_bulk_sales_female,
+    d1.myntra_bulk_sales_unisex,
+    d1.myntra_bulk_sales_all,
+
+    d1.amazon_bulk_sales_denim_male,
+    d1.amazon_bulk_sales_denim_female,
+    d1.amazon_bulk_sales_denim_unisex,
+    d1.amazon_bulk_sales_denim,
+
+    d1.amazon_bulk_sales_pant_and_cargos_male,
+    d1.amazon_bulk_sales_pant_and_cargos_female,
+    d1.amazon_bulk_sales_pant_and_cargos_unisex,
+    d1.amazon_bulk_sales_pant_and_cargos,
+
+    d1.amazon_bulk_sales_shirt_male,
+    d1.amazon_bulk_sales_shirt_female,
+    d1.amazon_bulk_sales_shirt,
+
+    d1.amazon_bulk_sales_tshirt_male,
+    d1.amazon_bulk_sales_tshirt_female,
+    d1.amazon_bulk_sales_tshirt_unisex,
+    d1.amazon_bulk_sales_tshirt,
+
+    d1.amazon_bulk_sales_winter_male,
+    d1.amazon_bulk_sales_winter_female,
+    d1.amazon_bulk_sales_winter,
+
+    d1.amazon_bulk_sales_other_male,
+    d1.amazon_bulk_sales_other_female,
+    d1.amazon_bulk_sales_other_unisex,
+    d1.amazon_bulk_sales_other,
+
+    d1.amazon_bulk_sales_other_unmapped_male,
+    d1.amazon_bulk_sales_other_unmapped_female,
+    d1.amazon_bulk_sales_other_unmapped_unisex,
+    d1.amazon_bulk_sales_other_unmapped,
+
+    d1.amazon_bulk_sales_male,
+    d1.amazon_bulk_sales_female,
+    d1.amazon_bulk_sales_unisex,
+    d1.amazon_bulk_sales_all,
+
+    d1.flipkart_bulk_sales_denim_male,
+    d1.flipkart_bulk_sales_denim_female,
+    d1.flipkart_bulk_sales_denim_unisex,
+    d1.flipkart_bulk_sales_denim,
+
+    d1.flipkart_bulk_sales_pant_and_cargos_male,
+    d1.flipkart_bulk_sales_pant_and_cargos_female,
+    d1.flipkart_bulk_sales_pant_and_cargos_unisex,
+    d1.flipkart_bulk_sales_pant_and_cargos,
+
+    d1.flipkart_bulk_sales_shirt_male,
+    d1.flipkart_bulk_sales_shirt_female,
+    d1.flipkart_bulk_sales_shirt,
+
+    d1.flipkart_bulk_sales_tshirt_male,
+    d1.flipkart_bulk_sales_tshirt_female,
+    d1.flipkart_bulk_sales_tshirt_unisex,
+    d1.flipkart_bulk_sales_tshirt,
+
+    d1.flipkart_bulk_sales_winter_male,
+    d1.flipkart_bulk_sales_winter_female,
+    d1.flipkart_bulk_sales_winter,
+
+    d1.flipkart_bulk_sales_other_male,
+    d1.flipkart_bulk_sales_other_female,
+    d1.flipkart_bulk_sales_other_unisex,
+    d1.flipkart_bulk_sales_other,
+
+    d1.flipkart_bulk_sales_other_unmapped_male,
+    d1.flipkart_bulk_sales_other_unmapped_female,
+    d1.flipkart_bulk_sales_other_unmapped_unisex,
+    d1.flipkart_bulk_sales_other_unmapped,
+
+    d1.flipkart_bulk_sales_male,
+    d1.flipkart_bulk_sales_female,
+    d1.flipkart_bulk_sales_unisex,
+    d1.flipkart_bulk_sales_all,
+
+    d1.other_channel_bulk_sales_denim_male,
+    d1.other_channel_bulk_sales_denim_female,
+    d1.other_channel_bulk_sales_denim_unisex,
+    d1.other_channel_bulk_sales_denim,
+
+    d1.other_channel_bulk_sales_pant_and_cargos_male,
+    d1.other_channel_bulk_sales_pant_and_cargos_female,
+    d1.other_channel_bulk_sales_pant_and_cargos_unisex,
+    d1.other_channel_bulk_sales_pant_and_cargos,
+
+    d1.other_channel_bulk_sales_shirt_male,
+    d1.other_channel_bulk_sales_shirt_female,
+    d1.other_channel_bulk_sales_shirt,
+
+    d1.other_channel_bulk_sales_tshirt_male,
+    d1.other_channel_bulk_sales_tshirt_female,
+    d1.other_channel_bulk_sales_tshirt_unisex,
+    d1.other_channel_bulk_sales_tshirt,
+
+    d1.other_channel_bulk_sales_winter_male,
+    d1.other_channel_bulk_sales_winter_female,
+    d1.other_channel_bulk_sales_winter,
+
+    d1.other_channel_bulk_sales_other_male,
+    d1.other_channel_bulk_sales_other_female,
+    d1.other_channel_bulk_sales_other_unisex,
+    d1.other_channel_bulk_sales_other,
+
+    d1.other_channel_bulk_sales_other_unmapped_male,
+    d1.other_channel_bulk_sales_other_unmapped_female,
+    d1.other_channel_bulk_sales_other_unmapped_unisex,
+    d1.other_channel_bulk_sales_other_unmapped,
+
+    d1.other_channel_bulk_sales_male,
+    d1.other_channel_bulk_sales_female,
+    d1.other_channel_bulk_sales_unisex,
+    d1.other_channel_bulk_sales_all,
+
     d1.bulk_sales_denim_male,
     d1.bulk_sales_denim_female,
     d1.bulk_sales_denim_unisex,
@@ -1813,7 +2383,7 @@ step9 AS (
 
     d1.bulk_sales_other_unmapped_male,
     d1.bulk_sales_other_unmapped_female,
-    d1.bulk_sales_other_unmapped_na,
+    d1.bulk_sales_other_unmapped_unisex,
     d1.bulk_sales_other_unmapped,
 
     d1.bulk_sales_male,
@@ -2201,6 +2771,196 @@ step10 AS (
     d1.whatsapp,
     d1.journey_spends,
 
+    d1.bewakoof_bulk_sales_denim_male,
+    d1.bewakoof_bulk_sales_denim_female,
+    d1.bewakoof_bulk_sales_denim_unisex,
+    d1.bewakoof_bulk_sales_denim,
+
+    d1.bewakoof_bulk_sales_pant_and_cargos_male,
+    d1.bewakoof_bulk_sales_pant_and_cargos_female,
+    d1.bewakoof_bulk_sales_pant_and_cargos_unisex,
+    d1.bewakoof_bulk_sales_pant_and_cargos,
+
+    d1.bewakoof_bulk_sales_shirt_male,
+    d1.bewakoof_bulk_sales_shirt_female,
+    d1.bewakoof_bulk_sales_shirt,
+
+    d1.bewakoof_bulk_sales_tshirt_male,
+    d1.bewakoof_bulk_sales_tshirt_female,
+    d1.bewakoof_bulk_sales_tshirt_unisex,
+    d1.bewakoof_bulk_sales_tshirt,
+
+    d1.bewakoof_bulk_sales_winter_male,
+    d1.bewakoof_bulk_sales_winter_female,
+    d1.bewakoof_bulk_sales_winter,
+
+    d1.bewakoof_bulk_sales_other_male,
+    d1.bewakoof_bulk_sales_other_female,
+    d1.bewakoof_bulk_sales_other_unisex,
+    d1.bewakoof_bulk_sales_other,
+
+    d1.bewakoof_bulk_sales_other_unmapped_male,
+    d1.bewakoof_bulk_sales_other_unmapped_female,
+    d1.bewakoof_bulk_sales_other_unmapped_unisex,
+    d1.bewakoof_bulk_sales_other_unmapped,
+
+    d1.bewakoof_bulk_sales_male,
+    d1.bewakoof_bulk_sales_female,
+    d1.bewakoof_bulk_sales_unisex,
+    d1.bewakoof_bulk_sales_all,
+
+    d1.myntra_bulk_sales_denim_male,
+    d1.myntra_bulk_sales_denim_female,
+    d1.myntra_bulk_sales_denim_unisex,
+    d1.myntra_bulk_sales_denim,
+
+    d1.myntra_bulk_sales_pant_and_cargos_male,
+    d1.myntra_bulk_sales_pant_and_cargos_female,
+    d1.myntra_bulk_sales_pant_and_cargos_unisex,
+    d1.myntra_bulk_sales_pant_and_cargos,
+
+    d1.myntra_bulk_sales_shirt_male,
+    d1.myntra_bulk_sales_shirt_female,
+    d1.myntra_bulk_sales_shirt,
+
+    d1.myntra_bulk_sales_tshirt_male,
+    d1.myntra_bulk_sales_tshirt_female,
+    d1.myntra_bulk_sales_tshirt_unisex,
+    d1.myntra_bulk_sales_tshirt,
+
+    d1.myntra_bulk_sales_winter_male,
+    d1.myntra_bulk_sales_winter_female,
+    d1.myntra_bulk_sales_winter,
+
+    d1.myntra_bulk_sales_other_male,
+    d1.myntra_bulk_sales_other_female,
+    d1.myntra_bulk_sales_other_unisex,
+    d1.myntra_bulk_sales_other,
+
+    d1.myntra_bulk_sales_other_unmapped_male,
+    d1.myntra_bulk_sales_other_unmapped_female,
+    d1.myntra_bulk_sales_other_unmapped_unisex,
+    d1.myntra_bulk_sales_other_unmapped,
+
+    d1.myntra_bulk_sales_male,
+    d1.myntra_bulk_sales_female,
+    d1.myntra_bulk_sales_unisex,
+    d1.myntra_bulk_sales_all,
+
+    d1.amazon_bulk_sales_denim_male,
+    d1.amazon_bulk_sales_denim_female,
+    d1.amazon_bulk_sales_denim_unisex,
+    d1.amazon_bulk_sales_denim,
+
+    d1.amazon_bulk_sales_pant_and_cargos_male,
+    d1.amazon_bulk_sales_pant_and_cargos_female,
+    d1.amazon_bulk_sales_pant_and_cargos_unisex,
+    d1.amazon_bulk_sales_pant_and_cargos,
+
+    d1.amazon_bulk_sales_shirt_male,
+    d1.amazon_bulk_sales_shirt_female,
+    d1.amazon_bulk_sales_shirt,
+
+    d1.amazon_bulk_sales_tshirt_male,
+    d1.amazon_bulk_sales_tshirt_female,
+    d1.amazon_bulk_sales_tshirt_unisex,
+    d1.amazon_bulk_sales_tshirt,
+
+    d1.amazon_bulk_sales_winter_male,
+    d1.amazon_bulk_sales_winter_female,
+    d1.amazon_bulk_sales_winter,
+
+    d1.amazon_bulk_sales_other_male,
+    d1.amazon_bulk_sales_other_female,
+    d1.amazon_bulk_sales_other_unisex,
+    d1.amazon_bulk_sales_other,
+
+    d1.amazon_bulk_sales_other_unmapped_male,
+    d1.amazon_bulk_sales_other_unmapped_female,
+    d1.amazon_bulk_sales_other_unmapped_unisex,
+    d1.amazon_bulk_sales_other_unmapped,
+
+    d1.amazon_bulk_sales_male,
+    d1.amazon_bulk_sales_female,
+    d1.amazon_bulk_sales_unisex,
+    d1.amazon_bulk_sales_all,
+
+    d1.flipkart_bulk_sales_denim_male,
+    d1.flipkart_bulk_sales_denim_female,
+    d1.flipkart_bulk_sales_denim_unisex,
+    d1.flipkart_bulk_sales_denim,
+
+    d1.flipkart_bulk_sales_pant_and_cargos_male,
+    d1.flipkart_bulk_sales_pant_and_cargos_female,
+    d1.flipkart_bulk_sales_pant_and_cargos_unisex,
+    d1.flipkart_bulk_sales_pant_and_cargos,
+
+    d1.flipkart_bulk_sales_shirt_male,
+    d1.flipkart_bulk_sales_shirt_female,
+    d1.flipkart_bulk_sales_shirt,
+
+    d1.flipkart_bulk_sales_tshirt_male,
+    d1.flipkart_bulk_sales_tshirt_female,
+    d1.flipkart_bulk_sales_tshirt_unisex,
+    d1.flipkart_bulk_sales_tshirt,
+
+    d1.flipkart_bulk_sales_winter_male,
+    d1.flipkart_bulk_sales_winter_female,
+    d1.flipkart_bulk_sales_winter,
+
+    d1.flipkart_bulk_sales_other_male,
+    d1.flipkart_bulk_sales_other_female,
+    d1.flipkart_bulk_sales_other_unisex,
+    d1.flipkart_bulk_sales_other,
+
+    d1.flipkart_bulk_sales_other_unmapped_male,
+    d1.flipkart_bulk_sales_other_unmapped_female,
+    d1.flipkart_bulk_sales_other_unmapped_unisex,
+    d1.flipkart_bulk_sales_other_unmapped,
+
+    d1.flipkart_bulk_sales_male,
+    d1.flipkart_bulk_sales_female,
+    d1.flipkart_bulk_sales_unisex,
+    d1.flipkart_bulk_sales_all,
+
+    d1.other_channel_bulk_sales_denim_male,
+    d1.other_channel_bulk_sales_denim_female,
+    d1.other_channel_bulk_sales_denim_unisex,
+    d1.other_channel_bulk_sales_denim,
+
+    d1.other_channel_bulk_sales_pant_and_cargos_male,
+    d1.other_channel_bulk_sales_pant_and_cargos_female,
+    d1.other_channel_bulk_sales_pant_and_cargos_unisex,
+    d1.other_channel_bulk_sales_pant_and_cargos,
+
+    d1.other_channel_bulk_sales_shirt_male,
+    d1.other_channel_bulk_sales_shirt_female,
+    d1.other_channel_bulk_sales_shirt,
+
+    d1.other_channel_bulk_sales_tshirt_male,
+    d1.other_channel_bulk_sales_tshirt_female,
+    d1.other_channel_bulk_sales_tshirt_unisex,
+    d1.other_channel_bulk_sales_tshirt,
+
+    d1.other_channel_bulk_sales_winter_male,
+    d1.other_channel_bulk_sales_winter_female,
+    d1.other_channel_bulk_sales_winter,
+
+    d1.other_channel_bulk_sales_other_male,
+    d1.other_channel_bulk_sales_other_female,
+    d1.other_channel_bulk_sales_other_unisex,
+    d1.other_channel_bulk_sales_other,
+
+    d1.other_channel_bulk_sales_other_unmapped_male,
+    d1.other_channel_bulk_sales_other_unmapped_female,
+    d1.other_channel_bulk_sales_other_unmapped_unisex,
+    d1.other_channel_bulk_sales_other_unmapped,
+
+    d1.other_channel_bulk_sales_male,
+    d1.other_channel_bulk_sales_female,
+    d1.other_channel_bulk_sales_unisex,
+    d1.other_channel_bulk_sales_all,
+
     d1.bulk_sales_denim_male,
     d1.bulk_sales_denim_female,
     d1.bulk_sales_denim_unisex,
@@ -2231,7 +2991,7 @@ step10 AS (
 
     d1.bulk_sales_other_unmapped_male,
     d1.bulk_sales_other_unmapped_female,
-    d1.bulk_sales_other_unmapped_na,
+    d1.bulk_sales_other_unmapped_unisex,
     d1.bulk_sales_other_unmapped,
 
     d1.bulk_sales_male,
@@ -2349,13 +3109,19 @@ step10 AS (
 
     COALESCE(d2.bulk_sales_other_unmapped_male_national, 0) AS bulk_sales_other_unmapped_male_national,
     COALESCE(d2.bulk_sales_other_unmapped_female_national, 0) AS bulk_sales_other_unmapped_female_national,
-    COALESCE(d2.bulk_sales_other_unmapped_na_national, 0) AS bulk_sales_other_unmapped_na_national,
+    COALESCE(d2.bulk_sales_other_unmapped_unisex_national, 0) AS bulk_sales_other_unmapped_unisex_national,
     COALESCE(d2.bulk_sales_other_unmapped_national, 0) AS bulk_sales_other_unmapped_national,
 
     COALESCE(d2.bulk_sales_male_national, 0) AS bulk_sales_male_national,
     COALESCE(d2.bulk_sales_female_national, 0) AS bulk_sales_female_national,
     COALESCE(d2.bulk_sales_unisex_national, 0) AS bulk_sales_unisex_national,
-    COALESCE(d2.bulk_sales_all_national, 0) AS bulk_sales_all_national
+    COALESCE(d2.bulk_sales_all_national, 0) AS bulk_sales_all_national,
+
+    COALESCE(d2.bewakoof_bulk_sales_national, 0) AS bewakoof_bulk_sales_national,
+    COALESCE(d2.amazon_bulk_sales_national, 0) AS amazon_bulk_sales_national,
+    COALESCE(d2.flipkart_bulk_sales_national, 0) AS flipkart_bulk_sales_national,
+    COALESCE(d2.myntra_bulk_sales_national, 0) AS myntra_bulk_sales_national,
+    COALESCE(d2.other_channel_bulk_sales_national, 0) AS other_channel_bulk_sales_national
 
   FROM step9 d1
   FULL OUTER JOIN DS_bulk_Sales_nogeo d2 
@@ -2652,46 +3418,245 @@ step_final AS (
     d1.whatsapp as "grp11_OTH_NMD_WHATSAPP_SPENDS_NATIONAL",
     d1.journey_spends as "grp12_OTH_NMD_JOURNEY_SPENDS_NATIONAL",
 
-    d1.bulk_sales_denim_male        AS "grp13_BULK_SALES_Y_PRDT_GENDER_DENIM_MALE",
-    d1.bulk_sales_denim_female      AS "grp13_BULK_SALES_Y_PRDT_GENDER_DENIM_FEMALE",
-    d1.bulk_sales_denim_unisex      AS "grp13_BULK_SALES_Y_PRDT_GENDER_DENIM_UNISEX",
+    d1.bewakoof_bulk_sales_denim_male        AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_DENIM_MALE",
+    d1.bewakoof_bulk_sales_denim_female      AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_DENIM_FEMALE",
+    d1.bewakoof_bulk_sales_denim_unisex      AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_DENIM_UNISEX",
 
-    d1.bulk_sales_pant_and_cargos_male   AS "grp13_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_MALE",
-    d1.bulk_sales_pant_and_cargos_female AS "grp13_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_FEMALE",
-    d1.bulk_sales_pant_and_cargos_unisex AS "grp13_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_UNISEX",
+    d1.bewakoof_bulk_sales_pant_and_cargos_male   AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_MALE",
+    d1.bewakoof_bulk_sales_pant_and_cargos_female AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_FEMALE",
+    d1.bewakoof_bulk_sales_pant_and_cargos_unisex AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_UNISEX",
 
-    d1.bulk_sales_shirt_male   AS "grp13_BULK_SALES_Y_PRDT_GENDER_SHIRT_MALE",
-    d1.bulk_sales_shirt_female AS "grp13_BULK_SALES_Y_PRDT_GENDER_SHIRT_FEMALE",
+    d1.bewakoof_bulk_sales_shirt_male   AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_SHIRT_MALE",
+    d1.bewakoof_bulk_sales_shirt_female AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_SHIRT_FEMALE",
 
-    d1.bulk_sales_tshirt_male   AS "grp13_BULK_SALES_Y_PRDT_GENDER_TSHIRT_MALE",
-    d1.bulk_sales_tshirt_female AS "grp13_BULK_SALES_Y_PRDT_GENDER_TSHIRT_FEMALE",
-    d1.bulk_sales_tshirt_unisex AS "grp13_BULK_SALES_Y_PRDT_GENDER_TSHIRT_UNISEX",
+    d1.bewakoof_bulk_sales_tshirt_male   AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_TSHIRT_MALE",
+    d1.bewakoof_bulk_sales_tshirt_female AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_TSHIRT_FEMALE",
+    d1.bewakoof_bulk_sales_tshirt_unisex AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_TSHIRT_UNISEX",
 
-    d1.bulk_sales_winter_male   AS "grp13_BULK_SALES_Y_PRDT_GENDER_WINTER_MALE",
-    d1.bulk_sales_winter_female AS "grp13_BULK_SALES_Y_PRDT_GENDER_WINTER_FEMALE",
+    d1.bewakoof_bulk_sales_winter_male   AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_WINTER_MALE",
+    d1.bewakoof_bulk_sales_winter_female AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_WINTER_FEMALE",
 
-    d1.bulk_sales_other_male   AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_MALE",
-    d1.bulk_sales_other_female AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_FEMALE",
-    d1.bulk_sales_other_unisex AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNISEX",
+    d1.bewakoof_bulk_sales_other_male   AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_OTHER_MALE",
+    d1.bewakoof_bulk_sales_other_female AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_OTHER_FEMALE",
+    d1.bewakoof_bulk_sales_other_unisex AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_OTHER_UNISEX",
 
-    d1.bulk_sales_other_unmapped_male   AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_MALE",
-    d1.bulk_sales_other_unmapped_female AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_FEMALE",
-    d1.bulk_sales_other_unmapped_na AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_NA",
+    d1.bewakoof_bulk_sales_other_unmapped_male   AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_MALE",
+    d1.bewakoof_bulk_sales_other_unmapped_female AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_FEMALE",
+    d1.bewakoof_bulk_sales_other_UNMAPPED_UNISEX     AS "grp25_bewakoof_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_UNISEX",
 
-    d1.bulk_sales_denim             AS "grp14_BULK_SALES_Y_PRDT_DENIM",
-    d1.bulk_sales_pant_and_cargos        AS "grp14_BULK_SALES_Y_PRDT_PANT_AND_CARGOS",
-    d1.bulk_sales_shirt        AS "grp14_BULK_SALES_Y_PRDT_SHIRT",
-    d1.bulk_sales_tshirt        AS "grp14_BULK_SALES_Y_PRDT_TSHIRT",
-    d1.bulk_sales_winter        AS "grp14_BULK_SALES_Y_PRDT_WINTER",
-    d1.bulk_sales_other        AS "grp14_BULK_SALES_Y_PRDT_OTHER",
-    d1.bulk_sales_other_unmapped        AS "grp14_BULK_SALES_Y_PRDT_OTHER_UNMAPPED",
+    d1.bewakoof_bulk_sales_denim           AS "grp26_bewakoof_BULK_SALES_Y_PRDT_DENIM",
+    d1.bewakoof_bulk_sales_pant_and_cargos AS "grp26_bewakoof_BULK_SALES_Y_PRDT_PANT_AND_CARGOS",
+    d1.bewakoof_bulk_sales_shirt           AS "grp26_bewakoof_BULK_SALES_Y_PRDT_SHIRT",
+    d1.bewakoof_bulk_sales_tshirt          AS "grp26_bewakoof_BULK_SALES_Y_PRDT_TSHIRT",
+    d1.bewakoof_bulk_sales_winter          AS "grp26_bewakoof_BULK_SALES_Y_PRDT_WINTER",
+    d1.bewakoof_bulk_sales_other           AS "grp26_bewakoof_BULK_SALES_Y_PRDT_OTHER",
+    d1.bewakoof_bulk_sales_other_unmapped  AS "grp26_bewakoof_BULK_SALES_Y_PRDT_OTHER_UNMAPPED",
 
-    d1.bulk_sales_male   AS "grp15_BULK_SALES_Y_GENDER_MALE",
-    d1.bulk_sales_female AS "grp15_BULK_SALES_Y_GENDER_FEMALE",
-    d1.bulk_sales_unisex AS "grp15_BULK_SALES_Y_GENDER_UNISEX",
+    d1.bewakoof_bulk_sales_male   AS "grp27_bewakoof_BULK_SALES_Y_GENDER_MALE",
+    d1.bewakoof_bulk_sales_female AS "grp27_bewakoof_BULK_SALES_Y_GENDER_FEMALE",
+    d1.bewakoof_bulk_sales_unisex AS "grp27_bewakoof_BULK_SALES_Y_GENDER_UNISEX",
+
+    d1.bewakoof_bulk_sales_all    AS "grp28_bewakoof_BULK_SALES_Y_ALL",
+
+    d1.myntra_bulk_sales_denim_male        AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_DENIM_MALE",
+    d1.myntra_bulk_sales_denim_female      AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_DENIM_FEMALE",
+    d1.myntra_bulk_sales_denim_unisex      AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_DENIM_UNISEX",
+
+    d1.myntra_bulk_sales_pant_and_cargos_male   AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_MALE",
+    d1.myntra_bulk_sales_pant_and_cargos_female AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_FEMALE",
+    d1.myntra_bulk_sales_pant_and_cargos_unisex AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_UNISEX",
+
+    d1.myntra_bulk_sales_shirt_male   AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_SHIRT_MALE",
+    d1.myntra_bulk_sales_shirt_female AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_SHIRT_FEMALE",
+
+    d1.myntra_bulk_sales_tshirt_male   AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_TSHIRT_MALE",
+    d1.myntra_bulk_sales_tshirt_female AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_TSHIRT_FEMALE",
+    d1.myntra_bulk_sales_tshirt_unisex AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_TSHIRT_UNISEX",
+
+    d1.myntra_bulk_sales_winter_male   AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_WINTER_MALE",
+    d1.myntra_bulk_sales_winter_female AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_WINTER_FEMALE",
+
+    d1.myntra_bulk_sales_other_male   AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_OTHER_MALE",
+    d1.myntra_bulk_sales_other_female AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_OTHER_FEMALE",
+    d1.myntra_bulk_sales_other_unisex AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_OTHER_UNISEX",
+
+    d1.myntra_bulk_sales_other_unmapped_male   AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_MALE",
+    d1.myntra_bulk_sales_other_unmapped_female AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_FEMALE",
+    d1.myntra_bulk_sales_other_UNMAPPED_UNISEX     AS "grp25_MYNTRA_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_UNISEX",
+
+    d1.myntra_bulk_sales_denim           AS "grp26_MYNTRA_BULK_SALES_Y_PRDT_DENIM",
+    d1.myntra_bulk_sales_pant_and_cargos AS "grp26_MYNTRA_BULK_SALES_Y_PRDT_PANT_AND_CARGOS",
+    d1.myntra_bulk_sales_shirt           AS "grp26_MYNTRA_BULK_SALES_Y_PRDT_SHIRT",
+    d1.myntra_bulk_sales_tshirt          AS "grp26_MYNTRA_BULK_SALES_Y_PRDT_TSHIRT",
+    d1.myntra_bulk_sales_winter          AS "grp26_MYNTRA_BULK_SALES_Y_PRDT_WINTER",
+    d1.myntra_bulk_sales_other           AS "grp26_MYNTRA_BULK_SALES_Y_PRDT_OTHER",
+    d1.myntra_bulk_sales_other_unmapped  AS "grp26_MYNTRA_BULK_SALES_Y_PRDT_OTHER_UNMAPPED",
+
+    d1.myntra_bulk_sales_male   AS "grp27_MYNTRA_BULK_SALES_Y_GENDER_MALE",
+    d1.myntra_bulk_sales_female AS "grp27_MYNTRA_BULK_SALES_Y_GENDER_FEMALE",
+    d1.myntra_bulk_sales_unisex AS "grp27_MYNTRA_BULK_SALES_Y_GENDER_UNISEX",
+
+    d1.myntra_bulk_sales_all    AS "grp28_MYNTRA_BULK_SALES_Y_ALL",
+
+    d1.amazon_bulk_sales_denim_male        AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_DENIM_MALE",
+    d1.amazon_bulk_sales_denim_female      AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_DENIM_FEMALE",
+    d1.amazon_bulk_sales_denim_unisex      AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_DENIM_UNISEX",
+
+    d1.amazon_bulk_sales_pant_and_cargos_male   AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_MALE",
+    d1.amazon_bulk_sales_pant_and_cargos_female AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_FEMALE",
+    d1.amazon_bulk_sales_pant_and_cargos_unisex AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_UNISEX",
+
+    d1.amazon_bulk_sales_shirt_male   AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_SHIRT_MALE",
+    d1.amazon_bulk_sales_shirt_female AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_SHIRT_FEMALE",
+
+    d1.amazon_bulk_sales_tshirt_male   AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_TSHIRT_MALE",
+    d1.amazon_bulk_sales_tshirt_female AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_TSHIRT_FEMALE",
+    d1.amazon_bulk_sales_tshirt_unisex AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_TSHIRT_UNISEX",
+
+    d1.amazon_bulk_sales_winter_male   AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_WINTER_MALE",
+    d1.amazon_bulk_sales_winter_female AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_WINTER_FEMALE",
+
+    d1.amazon_bulk_sales_other_male   AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_OTHER_MALE",
+    d1.amazon_bulk_sales_other_female AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_OTHER_FEMALE",
+    d1.amazon_bulk_sales_other_unisex AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_OTHER_UNISEX",
+
+    d1.amazon_bulk_sales_other_unmapped_male   AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_MALE",
+    d1.amazon_bulk_sales_other_unmapped_female AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_FEMALE",
+    d1.amazon_bulk_sales_other_UNMAPPED_UNISEX     AS "grp25_AMAZON_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_UNISEX",
+
+    d1.amazon_bulk_sales_denim           AS "grp26_AMAZON_BULK_SALES_Y_PRDT_DENIM",
+    d1.amazon_bulk_sales_pant_and_cargos AS "grp26_AMAZON_BULK_SALES_Y_PRDT_PANT_AND_CARGOS",
+    d1.amazon_bulk_sales_shirt           AS "grp26_AMAZON_BULK_SALES_Y_PRDT_SHIRT",
+    d1.amazon_bulk_sales_tshirt          AS "grp26_AMAZON_BULK_SALES_Y_PRDT_TSHIRT",
+    d1.amazon_bulk_sales_winter          AS "grp26_AMAZON_BULK_SALES_Y_PRDT_WINTER",
+    d1.amazon_bulk_sales_other           AS "grp26_AMAZON_BULK_SALES_Y_PRDT_OTHER",
+    d1.amazon_bulk_sales_other_unmapped  AS "grp26_AMAZON_BULK_SALES_Y_PRDT_OTHER_UNMAPPED",
+
+    d1.amazon_bulk_sales_male   AS "grp27_AMAZON_BULK_SALES_Y_GENDER_MALE",
+    d1.amazon_bulk_sales_female AS "grp27_AMAZON_BULK_SALES_Y_GENDER_FEMALE",
+    d1.amazon_bulk_sales_unisex AS "grp27_AMAZON_BULK_SALES_Y_GENDER_UNISEX",
+
+    d1.amazon_bulk_sales_all    AS "grp28_AMAZON_BULK_SALES_Y_ALL",
+
+    d1.flipkart_bulk_sales_denim_male        AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_DENIM_MALE",
+    d1.flipkart_bulk_sales_denim_female      AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_DENIM_FEMALE",
+    d1.flipkart_bulk_sales_denim_unisex      AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_DENIM_UNISEX",
+
+    d1.flipkart_bulk_sales_pant_and_cargos_male   AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_MALE",
+    d1.flipkart_bulk_sales_pant_and_cargos_female AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_FEMALE",
+    d1.flipkart_bulk_sales_pant_and_cargos_unisex AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_UNISEX",
+
+    d1.flipkart_bulk_sales_shirt_male   AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_SHIRT_MALE",
+    d1.flipkart_bulk_sales_shirt_female AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_SHIRT_FEMALE",
+
+    d1.flipkart_bulk_sales_tshirt_male   AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_TSHIRT_MALE",
+    d1.flipkart_bulk_sales_tshirt_female AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_TSHIRT_FEMALE",
+    d1.flipkart_bulk_sales_tshirt_unisex AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_TSHIRT_UNISEX",
+
+    d1.flipkart_bulk_sales_winter_male   AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_WINTER_MALE",
+    d1.flipkart_bulk_sales_winter_female AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_WINTER_FEMALE",
+
+    d1.flipkart_bulk_sales_other_male   AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_OTHER_MALE",
+    d1.flipkart_bulk_sales_other_female AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_OTHER_FEMALE",
+    d1.flipkart_bulk_sales_other_unisex AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_OTHER_UNISEX",
+
+    d1.flipkart_bulk_sales_other_unmapped_male   AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_MALE",
+    d1.flipkart_bulk_sales_other_unmapped_female AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_FEMALE",
+    d1.flipkart_bulk_sales_other_UNMAPPED_UNISEX     AS "grp25_FLIPKART_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_UNISEX",
+
+    d1.flipkart_bulk_sales_denim           AS "grp26_FLIPKART_BULK_SALES_Y_PRDT_DENIM",
+    d1.flipkart_bulk_sales_pant_and_cargos AS "grp26_FLIPKART_BULK_SALES_Y_PRDT_PANT_AND_CARGOS",
+    d1.flipkart_bulk_sales_shirt           AS "grp26_FLIPKART_BULK_SALES_Y_PRDT_SHIRT",
+    d1.flipkart_bulk_sales_tshirt          AS "grp26_FLIPKART_BULK_SALES_Y_PRDT_TSHIRT",
+    d1.flipkart_bulk_sales_winter          AS "grp26_FLIPKART_BULK_SALES_Y_PRDT_WINTER",
+    d1.flipkart_bulk_sales_other           AS "grp26_FLIPKART_BULK_SALES_Y_PRDT_OTHER",
+    d1.flipkart_bulk_sales_other_unmapped  AS "grp26_FLIPKART_BULK_SALES_Y_PRDT_OTHER_UNMAPPED",
+
+    d1.flipkart_bulk_sales_male   AS "grp27_FLIPKART_BULK_SALES_Y_GENDER_MALE",
+    d1.flipkart_bulk_sales_female AS "grp27_FLIPKART_BULK_SALES_Y_GENDER_FEMALE",
+    d1.flipkart_bulk_sales_unisex AS "grp27_FLIPKART_BULK_SALES_Y_GENDER_UNISEX",
+
+    d1.flipkart_bulk_sales_all    AS "grp28_FLIPKART_BULK_SALES_Y_ALL",
+
+    d1.other_channel_bulk_sales_denim_male        AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_DENIM_MALE",
+    d1.other_channel_bulk_sales_denim_female      AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_DENIM_FEMALE",
+    d1.other_channel_bulk_sales_denim_unisex      AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_DENIM_UNISEX",
+
+    d1.other_channel_bulk_sales_pant_and_cargos_male   AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_PANT_AND_CARGOS_MALE",
+    d1.other_channel_bulk_sales_pant_and_cargos_female AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_PANT_AND_CARGOS_FEMALE",
+    d1.other_channel_bulk_sales_pant_and_cargos_unisex AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_PANT_AND_CARGOS_UNISEX",
+
+    d1.other_channel_bulk_sales_shirt_male   AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_SHIRT_MALE",
+    d1.other_channel_bulk_sales_shirt_female AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_SHIRT_FEMALE",
+
+    d1.other_channel_bulk_sales_tshirt_male   AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_TSHIRT_MALE",
+    d1.other_channel_bulk_sales_tshirt_female AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_TSHIRT_FEMALE",
+    d1.other_channel_bulk_sales_tshirt_unisex AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_TSHIRT_UNISEX",
+
+    d1.other_channel_bulk_sales_winter_male   AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_WINTER_MALE",
+    d1.other_channel_bulk_sales_winter_female AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_WINTER_FEMALE",
+
+    d1.other_channel_bulk_sales_other_male   AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_OTHER_MALE",
+    d1.other_channel_bulk_sales_other_female AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_OTHER_FEMALE",
+    d1.other_channel_bulk_sales_other_unisex AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_OTHER_UNISEX",
+
+    d1.other_channel_bulk_sales_other_unmapped_male   AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_OTHER_UNMAPPED_MALE",
+    d1.other_channel_bulk_sales_other_unmapped_female AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_OTHER_UNMAPPED_FEMALE",
+    d1.other_channel_bulk_sales_other_UNMAPPED_UNISEX     AS "grp25_OTH_CHNL_BULK_SALES_Y_PD_GDR_OTHER_UNMAPPED_UNISEX",
+
+    d1.other_channel_bulk_sales_denim           AS "grp26_OTHER_CHANNEL_BULK_SALES_Y_PRDT_DENIM",
+    d1.other_channel_bulk_sales_pant_and_cargos AS "grp26_OTHER_CHANNEL_BULK_SALES_Y_PRDT_PANT_AND_CARGOS",
+    d1.other_channel_bulk_sales_shirt           AS "grp26_OTHER_CHANNEL_BULK_SALES_Y_PRDT_SHIRT",
+    d1.other_channel_bulk_sales_tshirt          AS "grp26_OTHER_CHANNEL_BULK_SALES_Y_PRDT_TSHIRT",
+    d1.other_channel_bulk_sales_winter          AS "grp26_OTHER_CHANNEL_BULK_SALES_Y_PRDT_WINTER",
+    d1.other_channel_bulk_sales_other           AS "grp26_OTHER_CHANNEL_BULK_SALES_Y_PRDT_OTHER",
+    d1.other_channel_bulk_sales_other_unmapped  AS "grp26_OTHER_CHANNEL_BULK_SALES_Y_PRDT_OTHER_UNMAPPED",
+
+    d1.other_channel_bulk_sales_male   AS "grp27_OTHER_CHANNEL_BULK_SALES_Y_GENDER_MALE",
+    d1.other_channel_bulk_sales_female AS "grp27_OTHER_CHANNEL_BULK_SALES_Y_GENDER_FEMALE",
+    d1.other_channel_bulk_sales_unisex AS "grp27_OTHER_CHANNEL_BULK_SALES_Y_GENDER_UNISEX",
+
+    d1.other_channel_bulk_sales_all    AS "grp28_OTHER_CHANNEL_BULK_SALES_Y_ALL",
+
+    d1.bulk_sales_denim_male        AS "grp29_BULK_SALES_Y_PRDT_GENDER_DENIM_MALE",
+    d1.bulk_sales_denim_female      AS "grp29_BULK_SALES_Y_PRDT_GENDER_DENIM_FEMALE",
+    d1.bulk_sales_denim_unisex      AS "grp29_BULK_SALES_Y_PRDT_GENDER_DENIM_UNISEX",
+
+    d1.bulk_sales_pant_and_cargos_male   AS "grp29_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_MALE",
+    d1.bulk_sales_pant_and_cargos_female AS "grp29_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_FEMALE",
+    d1.bulk_sales_pant_and_cargos_unisex AS "grp29_BULK_SALES_Y_PRDT_GENDER_PANT_AND_CARGOS_UNISEX",
+
+    d1.bulk_sales_shirt_male   AS "grp29_BULK_SALES_Y_PRDT_GENDER_SHIRT_MALE",
+    d1.bulk_sales_shirt_female AS "grp29_BULK_SALES_Y_PRDT_GENDER_SHIRT_FEMALE",
+
+    d1.bulk_sales_tshirt_male   AS "grp29_BULK_SALES_Y_PRDT_GENDER_TSHIRT_MALE",
+    d1.bulk_sales_tshirt_female AS "grp29_BULK_SALES_Y_PRDT_GENDER_TSHIRT_FEMALE",
+    d1.bulk_sales_tshirt_unisex AS "grp29_BULK_SALES_Y_PRDT_GENDER_TSHIRT_UNISEX",
+
+    d1.bulk_sales_winter_male   AS "grp29_BULK_SALES_Y_PRDT_GENDER_WINTER_MALE",
+    d1.bulk_sales_winter_female AS "grp29_BULK_SALES_Y_PRDT_GENDER_WINTER_FEMALE",
+
+    d1.bulk_sales_other_male   AS "grp29_BULK_SALES_Y_PRDT_GENDER_OTHER_MALE",
+    d1.bulk_sales_other_female AS "grp29_BULK_SALES_Y_PRDT_GENDER_OTHER_FEMALE",
+    d1.bulk_sales_other_unisex AS "grp29_BULK_SALES_Y_PRDT_GENDER_OTHER_UNISEX",
+
+    d1.bulk_sales_other_unmapped_male   AS "grp29_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_MALE",
+    d1.bulk_sales_other_unmapped_female AS "grp29_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_FEMALE",
+    d1.bulk_sales_other_UNMAPPED_UNISEX     AS "grp29_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_UNISEX",
+
+    d1.bulk_sales_denim           AS "grp30_BULK_SALES_Y_PRDT_DENIM",
+    d1.bulk_sales_pant_and_cargos AS "grp30_BULK_SALES_Y_PRDT_PANT_AND_CARGOS",
+    d1.bulk_sales_shirt           AS "grp30_BULK_SALES_Y_PRDT_SHIRT",
+    d1.bulk_sales_tshirt          AS "grp30_BULK_SALES_Y_PRDT_TSHIRT",
+    d1.bulk_sales_winter          AS "grp30_BULK_SALES_Y_PRDT_WINTER",
+    d1.bulk_sales_other           AS "grp30_BULK_SALES_Y_PRDT_OTHER",
+    d1.bulk_sales_other_unmapped  AS "grp30_BULK_SALES_Y_PRDT_OTHER_UNMAPPED",
+
+    d1.bulk_sales_male   AS "grp31_BULK_SALES_Y_GENDER_MALE",
+    d1.bulk_sales_female AS "grp31_BULK_SALES_Y_GENDER_FEMALE",
+    d1.bulk_sales_unisex AS "grp31_BULK_SALES_Y_GENDER_UNISEX",
 
     d1.bulk_sales_all    AS "BULK_SALES_Y_ALL",
-
 
     d1.d2c_new_denim_male   AS "grp16_D2C_NEW_Y_PRDT_GENDER_DENIM_MALE",
     d1.d2c_new_denim_female AS "grp16_D2C_NEW_Y_PRDT_GENDER_DENIM_FEMALE",
@@ -2802,7 +3767,7 @@ step_final AS (
 
     d1.bulk_sales_other_unmapped_male_national        AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_MALE_NATIONAL",
     d1.bulk_sales_other_unmapped_female_national      AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_FEMALE_NATIONAL",
-    d1.bulk_sales_other_unmapped_na_national      AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_NA_NATIONAL",
+    d1.bulk_sales_other_unmapped_unisex_national      AS "grp13_BULK_SALES_Y_PRDT_GENDER_OTHER_UNMAPPED_NA_NATIONAL",
 
     d1.bulk_sales_denim_national                      AS "grp14_BULK_SALES_Y_PRDT_DENIM_NATIONAL",
     d1.bulk_sales_pant_and_cargos_national            AS "grp14_BULK_SALES_Y_PRDT_PANT_AND_CARGOS_NATIONAL",
@@ -2817,6 +3782,12 @@ step_final AS (
     d1.bulk_sales_unisex_national                     AS "grp15_BULK_SALES_Y_GENDER_UNISEX_NATIONAL",
 
     d1.bulk_sales_all_national                        AS "BULK_SALES_Y_ALL_NATIONAL",
+
+    d1.bewakoof_bulk_sales_national                   AS "grp32_BEWAKOOF_BULK_SALES_NATIONAL",
+    d1.MYNTRA_bulk_sales_national                     AS "grp32_MYNTRA_BULK_SALES_NATIONAL",
+    d1.AMAZON_bulk_sales_national                     AS "grp32_AMAZON_BULK_SALES_NATIONAL",
+    d1.FLIPKART_bulk_sales_national                   AS "grp32_FLIPKART_BULK_SALES_NATIONAL",
+    d1.OTHER_CHANNEL_bulk_sales_national              AS "grp32_OTHER_CHANNEL_BULK_SALES_NATIONAL",
 
 
 
