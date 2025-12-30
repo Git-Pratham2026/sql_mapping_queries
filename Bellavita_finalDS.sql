@@ -57,8 +57,8 @@ SELECT
   COALESCE(SUM(CASE WHEN campaign_group = 'other_objectives' THEN metric ELSE 0 END), 0) AS Meta_other_objectives,
   COALESCE(SUM(CASE WHEN campaign_group = 'product_catalog_sales' THEN metric ELSE 0 END), 0) AS Meta_product_catalog_sales,
   COALESCE(SUM(CASE WHEN campaign_group = 'conversions' THEN metric ELSE 0 END), 0) AS Meta_conversions,
-  COALESCE(SUM(CASE WHEN campaign_group = 'advntg_shpng' THEN metric ELSE 0 END), 0) AS Meta_advantge_shopping,
-  COALESCE(SUM(CASE WHEN campaign_group = 'other_outcome_sales' THEN metric ELSE 0 END), 0) AS Meta_other_outcome_sales_advshp
+  COALESCE(SUM(CASE WHEN campaign_group = 'advntg_shpng' THEN metric ELSE 0 END), 0) AS Meta_outcome_sales_advantge_shopping,
+  COALESCE(SUM(CASE WHEN campaign_group = 'other_outcome_sales' THEN metric ELSE 0 END), 0) AS Meta_outcome_sales_non_advshp
 FROM categorized
 GROUP BY "Date", "Geo"
 ORDER BY "Date", "Geo"
@@ -123,8 +123,8 @@ SELECT
   COALESCE(SUM(CASE WHEN campaign_group = 'other_objectives' THEN metric ELSE 0 END), 0) AS Meta_other_objectives,
   COALESCE(SUM(CASE WHEN campaign_group = 'product_catalog_sales' THEN metric ELSE 0 END), 0) AS Meta_product_catalog_sales,
   COALESCE(SUM(CASE WHEN campaign_group = 'conversions' THEN metric ELSE 0 END), 0) AS Meta_conversions,
-  COALESCE(SUM(CASE WHEN campaign_group = 'partnership' THEN metric ELSE 0 END), 0) AS Meta_partnership,
-  COALESCE(SUM(CASE WHEN campaign_group = 'other_outcome_sales' THEN metric ELSE 0 END), 0) AS Meta_other_outcome_sales_prshp,
+  COALESCE(SUM(CASE WHEN campaign_group = 'partnership' THEN metric ELSE 0 END), 0) AS Meta_outcome_sales_partnership,
+  COALESCE(SUM(CASE WHEN campaign_group = 'other_outcome_sales' THEN metric ELSE 0 END), 0) AS Meta_outcome_sales_prshp,
   sum(metric) AS Meta_all
 FROM categorized
 GROUP BY "Date", "Geo"
@@ -199,7 +199,8 @@ SELECT
   COALESCE(SUM(CASE WHEN campaign_group = 'g_search' THEN metric ELSE 0 END), 0) AS Google_Search,
   COALESCE(SUM(CASE WHEN campaign_group = 'g_video' THEN metric ELSE 0 END), 0) AS Google_Video,
   COALESCE(SUM(CASE WHEN campaign_group = 'other_campaign_type' THEN metric ELSE 0 END), 0) AS Google_other_campaign_type,
-  sum(metric) as google_all
+  sum(metric) as google_all,
+  COALESCE(SUM(CASE WHEN campaign_group != 'g_search' THEN metric ELSE 0 END), 0) AS Google_all_non_search
 FROM categorized
 GROUP BY "Date", "Geo"
 ORDER BY "Date", "Geo"
@@ -293,6 +294,7 @@ categorized AS (
     "Geo",
     CASE 
       WHEN subcategory_description ilike '%perfume%' THEN 'perfume'
+      -- gift set--
 	else 'non_perfume'
     END AS campaign_group,
     metric
