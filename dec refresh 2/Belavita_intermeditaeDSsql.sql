@@ -682,11 +682,11 @@ categorized AS (
     "Date",
     "Geo",
     CASE 
-      WHEN l3_category ilike '%fragrance%' THEN 'fragrance'
+      WHEN l3_category ilike '%perfume%' THEN 'fragrance'
 	else 'non_fragrance'
     END AS campaign_group_1,
     CASE 
-      WHEN l3_category ilike '%fragrance%' THEN 'fragrance_bath_and_body'
+      WHEN l3_category ilike '%perfume%' THEN 'fragrance_bath_and_body'
       WHEN l3_category ilike '%fragrance shower gel%' THEN 'fragrance_bath_and_body'
 	else 'non_fragrance_bath_and_body'
     END AS campaign_group_2,
