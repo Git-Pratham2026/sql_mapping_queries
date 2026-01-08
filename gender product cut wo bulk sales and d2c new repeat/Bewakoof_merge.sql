@@ -76,8 +76,8 @@ step3 AS (
     d1.meta_catalog,
     d1.meta_prospecting,
     d1.meta_retargeting,
-    d1.meta_outcome_sales_brand,
-    d1.meta_outcome_sales_non_brand,
+    d1.meta_outcome_Sales_brand,
+    d1.meta_outcome_Sales_non_brand,
     d1.meta_all,
     COALESCE(d2.Google_Demand_gen, 0) AS Google_Demand_gen,
     COALESCE(d2.Google_DISPLAY, 0) AS Google_DISPLAY,
@@ -118,8 +118,8 @@ step4 AS (
     d1.meta_catalog,
     d1.meta_prospecting,
     d1.meta_retargeting,
-    d1.meta_outcome_sales_brand,
-    d1.meta_outcome_sales_non_brand,
+    d1.meta_outcome_Sales_brand,
+    d1.meta_outcome_Sales_non_brand,
     d1.meta_all,
     d1.Google_all,
     d1.Google_Demand_gen,
@@ -130,14 +130,49 @@ step4 AS (
     d1.SHOPPING,
     d1.Google_Video,
     d1.Google_others,
+    COALESCE(d2.d2c_denim_male, 0) AS d2c_denim_male,
+    COALESCE(d2.d2c_denim_female, 0) AS d2c_denim_female,
+    COALESCE(d2.d2c_denim_na, 0) AS d2c_denim_na,
     COALESCE(d2.d2c_denim, 0) AS d2c_denim,
+
+    COALESCE(d2.d2c_pant_and_cargos_male, 0) AS d2c_pant_and_cargos_male,
+    COALESCE(d2.d2c_pant_and_cargos_female, 0) AS d2c_pant_and_cargos_female,
+    COALESCE(d2.d2c_pant_and_cargos_na, 0) AS d2c_pant_and_cargos_na,
     COALESCE(d2.d2c_pant_and_cargos, 0) AS d2c_pant_and_cargos,
+
+    COALESCE(d2.d2c_shirt_male, 0) AS d2c_shirt_male,
+    COALESCE(d2.d2c_shirt_female, 0) AS d2c_shirt_female,
+    COALESCE(d2.d2c_shirt_na, 0) AS d2c_shirt_na,
     COALESCE(d2.d2c_shirt, 0) AS d2c_shirt,
+
+    COALESCE(d2.d2c_tshirt_male, 0) AS d2c_tshirt_male,
+    COALESCE(d2.d2c_tshirt_female, 0) AS d2c_tshirt_female,
+    COALESCE(d2.d2c_tshirt_unisex, 0) AS d2c_tshirt_unisex,
+    COALESCE(d2.d2c_tshirt_na, 0) AS d2c_tshirt_na,
     COALESCE(d2.d2c_tshirt, 0) AS d2c_tshirt,
+
+    COALESCE(d2.d2c_winter_male, 0) AS d2c_winter_male,
+    COALESCE(d2.d2c_winter_female, 0) AS d2c_winter_female,
+    COALESCE(d2.d2c_winter_na, 0) AS d2c_winter_na,
     COALESCE(d2.d2c_winter, 0) AS d2c_winter,
+
+    COALESCE(d2.d2c_other_male, 0) AS d2c_other_male,
+    COALESCE(d2.d2c_other_female, 0) AS d2c_other_female,
+    COALESCE(d2.d2c_other_unisex, 0) AS d2c_other_unisex,
+    COALESCE(d2.d2c_other_na, 0) AS d2c_other_na,
     COALESCE(d2.d2c_other, 0) AS d2c_other,
+
+    COALESCE(d2.d2c_other_unmapped_male, 0) AS d2c_other_unmapped_male,
+    COALESCE(d2.d2c_other_unmapped_female, 0) AS d2c_other_unmapped_female,
+    COALESCE(d2.d2c_other_unmapped_na, 0) AS d2c_other_unmapped_na,
     COALESCE(d2.d2c_other_unmapped, 0) AS d2c_other_unmapped,
+
+    COALESCE(d2.d2c_male, 0) AS d2c_male,
+    COALESCE(d2.d2c_female, 0) AS d2c_female,
+    COALESCE(d2.d2c_unisex, 0) AS d2c_unisex,
+    COALESCE(d2.d2c_NA, 0) AS d2c_NA,
     COALESCE(d2.d2c_all, 0) AS d2c_all
+
   FROM step3 d1
   FULL OUTER JOIN DS_d2c d2 
     ON d1.date = d2."Date" AND d1.region = d2."Geo"
@@ -168,8 +203,8 @@ step5 AS (
     d1.meta_catalog,
     d1.meta_prospecting,
     d1.meta_retargeting,
-    d1.meta_outcome_sales_brand,
-    d1.meta_outcome_sales_non_brand,
+    d1.meta_outcome_Sales_brand,
+    d1.meta_outcome_Sales_non_brand,
     d1.meta_all,
     d1.Google_all,
     d1.Google_Demand_gen,
@@ -180,23 +215,85 @@ step5 AS (
     d1.SHOPPING,
     d1.Google_Video,
     d1.Google_others,
+
+    d1.d2c_denim_male,
+    d1.d2c_denim_female,
+    d1.d2c_denim_na,
     d1.d2c_denim,
+
+    d1.d2c_pant_and_cargos_male,
+    d1.d2c_pant_and_cargos_female,
+    d1.d2c_pant_and_cargos_na,
     d1.d2c_pant_and_cargos,
+
+    d1.d2c_shirt_male,
+    d1.d2c_shirt_female,
+    d1.d2c_shirt_na,
     d1.d2c_shirt,
+
+    d1.d2c_tshirt_male,
+    d1.d2c_tshirt_female,
+    d1.d2c_tshirt_unisex,
+    d1.d2c_tshirt_na,
     d1.d2c_tshirt,
+
+    d1.d2c_winter_male,
+    d1.d2c_winter_female,
+    d1.d2c_winter_na,
     d1.d2c_winter,
+
+    d1.d2c_other_male,
+    d1.d2c_other_female,
+    d1.d2c_other_unisex,
+    d1.d2c_other_na,
     d1.d2c_other,
+
+    d1.d2c_other_unmapped_male,
+    d1.d2c_other_unmapped_female,
+    d1.d2c_other_unmapped_na,
     d1.d2c_other_unmapped,
+
+    d1.d2c_male,
+    d1.d2c_female,
+    d1.d2c_unisex,
+    d1.d2c_NA,
     d1.d2c_all,
 
+
+    COALESCE(d2.Myntra_denim_male, 0) AS Myntra_denim_male,
+    COALESCE(d2.Myntra_denim_female, 0) AS Myntra_denim_female,
     COALESCE(d2.Myntra_denim, 0) AS Myntra_denim,
+
+    COALESCE(d2.Myntra_pant_and_cargos_male, 0) AS Myntra_pant_and_cargos_male,
+    COALESCE(d2.Myntra_pant_and_cargos_female, 0) AS Myntra_pant_and_cargos_female,
+    COALESCE(d2.Myntra_pant_and_cargos_unisex, 0) AS Myntra_pant_and_cargos_unisex,
     COALESCE(d2.Myntra_pant_and_cargos, 0) AS Myntra_pant_and_cargos,
+
+    COALESCE(d2.Myntra_shirt_male, 0) AS Myntra_shirt_male,
+    COALESCE(d2.Myntra_shirt_female, 0) AS Myntra_shirt_female,
     COALESCE(d2.Myntra_shirt, 0) AS Myntra_shirt,
+
+    COALESCE(d2.Myntra_tshirt_male, 0) AS Myntra_tshirt_male,
+    COALESCE(d2.Myntra_tshirt_female, 0) AS Myntra_tshirt_female,
+    COALESCE(d2.Myntra_tshirt_unisex, 0) AS Myntra_tshirt_unisex,
     COALESCE(d2.Myntra_tshirt, 0) AS Myntra_tshirt,
+
+    COALESCE(d2.Myntra_winter_male, 0) AS Myntra_winter_male,
+    COALESCE(d2.Myntra_winter_female, 0) AS Myntra_winter_female,
     COALESCE(d2.Myntra_winter, 0) AS Myntra_winter,
+
+    COALESCE(d2.Myntra_other_male, 0) AS Myntra_other_male,
+    COALESCE(d2.Myntra_other_female, 0) AS Myntra_other_female,
+    COALESCE(d2.Myntra_other_unisex, 0) AS Myntra_other_unisex,
     COALESCE(d2.Myntra_other, 0) AS Myntra_other,
+
+    COALESCE(d2.Myntra_other_unmapped_male, 0) AS Myntra_other_unmapped_male,
+    COALESCE(d2.Myntra_other_unmapped_female, 0) AS Myntra_other_unmapped_female,
+    COALESCE(d2.Myntra_other_unmapped_NA, 0) AS Myntra_other_unmapped_NA,
     COALESCE(d2.Myntra_other_unmapped, 0) AS Myntra_other_unmapped,
+
     COALESCE(d2.Myntra_all, 0) AS Myntra_all,
+
 
     COALESCE(d2.Ajio_denim, 0) AS Ajio_denim,
     COALESCE(d2.Ajio_pant_and_cargos, 0) AS Ajio_pant_and_cargos,
@@ -234,14 +331,40 @@ step5 AS (
     COALESCE(d2.Cust_other_unmapped, 0) AS Cust_other_unmapped,
     COALESCE(d2.Cust_all, 0) AS Cust_all,
 
+    COALESCE(d2.Flipkart_denim_male, 0) AS Flipkart_denim_male,
+    COALESCE(d2.Flipkart_denim_female, 0) AS Flipkart_denim_female,
     COALESCE(d2.Flipkart_denim, 0) AS Flipkart_denim,
+
+    COALESCE(d2.Flipkart_pant_and_cargos_male, 0) AS Flipkart_pant_and_cargos_male,
+    COALESCE(d2.Flipkart_pant_and_cargos_female, 0) AS Flipkart_pant_and_cargos_female,
+    COALESCE(d2.Flipkart_pant_and_cargos_unisex, 0) AS Flipkart_pant_and_cargos_unisex,
     COALESCE(d2.Flipkart_pant_and_cargos, 0) AS Flipkart_pant_and_cargos,
+
+    COALESCE(d2.Flipkart_shirt_male, 0) AS Flipkart_shirt_male,
+    COALESCE(d2.Flipkart_shirt_female, 0) AS Flipkart_shirt_female,
     COALESCE(d2.Flipkart_shirt, 0) AS Flipkart_shirt,
+
+    COALESCE(d2.Flipkart_tshirt_male, 0) AS Flipkart_tshirt_male,
+    COALESCE(d2.Flipkart_tshirt_female, 0) AS Flipkart_tshirt_female,
+    COALESCE(d2.Flipkart_tshirt_unisex, 0) AS Flipkart_tshirt_unisex,
     COALESCE(d2.Flipkart_tshirt, 0) AS Flipkart_tshirt,
+
+    COALESCE(d2.Flipkart_winter_male, 0) AS Flipkart_winter_male,
+    COALESCE(d2.Flipkart_winter_female, 0) AS Flipkart_winter_female,
     COALESCE(d2.Flipkart_winter, 0) AS Flipkart_winter,
+
+    COALESCE(d2.Flipkart_other_male, 0) AS Flipkart_other_male,
+    COALESCE(d2.Flipkart_other_female, 0) AS Flipkart_other_female,
+    COALESCE(d2.Flipkart_other_unisex, 0) AS Flipkart_other_unisex,
     COALESCE(d2.Flipkart_other, 0) AS Flipkart_other,
+
+    COALESCE(d2.Flipkart_other_unmapped_male, 0) AS Flipkart_other_unmapped_male,
+    COALESCE(d2.Flipkart_other_unmapped_female, 0) AS Flipkart_other_unmapped_female,
+    COALESCE(d2.Flipkart_other_unmapped_NA, 0) AS Flipkart_other_unmapped_NA,
     COALESCE(d2.Flipkart_other_unmapped, 0) AS Flipkart_other_unmapped,
+
     COALESCE(d2.Flipkart_all, 0) AS Flipkart_all,
+
 
     COALESCE(d2.Jiomart_denim, 0) AS Jiomart_denim,
     COALESCE(d2.Jiomart_pant_and_cargos, 0) AS Jiomart_pant_and_cargos,
@@ -380,8 +503,8 @@ step6 AS (
     d1.meta_catalog,
     d1.meta_prospecting,
     d1.meta_retargeting,
-    d1.meta_outcome_sales_brand,
-    d1.meta_outcome_sales_non_brand,
+    d1.meta_outcome_Sales_brand,
+    d1.meta_outcome_Sales_non_brand,
     d1.meta_all,
     d1.Google_all,
     d1.Google_Demand_gen,
@@ -392,14 +515,49 @@ step6 AS (
     d1.SHOPPING,
     d1.Google_Video,
     d1.Google_others,
+    d1.d2c_denim_male,
+    d1.d2c_denim_female,
+    d1.d2c_denim_na,
     d1.d2c_denim,
+
+    d1.d2c_pant_and_cargos_male,
+    d1.d2c_pant_and_cargos_female,
+    d1.d2c_pant_and_cargos_na,
     d1.d2c_pant_and_cargos,
+
+    d1.d2c_shirt_male,
+    d1.d2c_shirt_female,
+    d1.d2c_shirt_na,
     d1.d2c_shirt,
+
+    d1.d2c_tshirt_male,
+    d1.d2c_tshirt_female,
+    d1.d2c_tshirt_unisex,
+    d1.d2c_tshirt_na,
     d1.d2c_tshirt,
+
+    d1.d2c_winter_male,
+    d1.d2c_winter_female,
+    d1.d2c_winter_na,
     d1.d2c_winter,
+
+    d1.d2c_other_male,
+    d1.d2c_other_female,
+    d1.d2c_other_unisex,
+    d1.d2c_other_na,
     d1.d2c_other,
+
+    d1.d2c_other_unmapped_male,
+    d1.d2c_other_unmapped_female,
+    d1.d2c_other_unmapped_na,
     d1.d2c_other_unmapped,
+
+    d1.d2c_male,
+    d1.d2c_female,
+    d1.d2c_unisex,
+    d1.d2c_NA,
     d1.d2c_all,
+
 
     d1.Ajio_denim,
     d1.Ajio_pant_and_cargos,
@@ -437,13 +595,38 @@ step6 AS (
     d1.Cust_other_unmapped,
     d1.Cust_all,
 
+    d1.Flipkart_denim_male,
+    d1.Flipkart_denim_female,
     d1.Flipkart_denim,
+    
+    d1.Flipkart_pant_and_cargos_male,
+    d1.Flipkart_pant_and_cargos_female,
+    d1.Flipkart_pant_and_cargos_unisex,
     d1.Flipkart_pant_and_cargos,
+    
+    d1.Flipkart_shirt_male,
+    d1.Flipkart_shirt_female,
     d1.Flipkart_shirt,
+    
+    d1.Flipkart_tshirt_male,
+    d1.Flipkart_tshirt_female,
+    d1.Flipkart_tshirt_unisex,
     d1.Flipkart_tshirt,
+    
+    d1.Flipkart_winter_male,
+    d1.Flipkart_winter_female,
     d1.Flipkart_winter,
+    
+    d1.Flipkart_other_male,
+    d1.Flipkart_other_female,
+    d1.Flipkart_other_unisex,
     d1.Flipkart_other,
+    
+    d1.Flipkart_other_unmapped_male,
+    d1.Flipkart_other_unmapped_female,
+    d1.Flipkart_other_unmapped_NA,
     d1.Flipkart_other_unmapped,
+    
     d1.Flipkart_all,
 
     d1.Jiomart_denim,
@@ -464,14 +647,40 @@ step6 AS (
     d1.Meesho_other_unmapped,
     d1.Meesho_all,
 
+    d1.Myntra_denim_male,
+    d1.Myntra_denim_female,
     d1.Myntra_denim,
+
+    d1.Myntra_pant_and_cargos_male,
+    d1.Myntra_pant_and_cargos_female,
+    d1.Myntra_pant_and_cargos_unisex,
     d1.Myntra_pant_and_cargos,
+
+    d1.Myntra_shirt_male,
+    d1.Myntra_shirt_female,
     d1.Myntra_shirt,
+
+    d1.Myntra_tshirt_male,
+    d1.Myntra_tshirt_female,
+    d1.Myntra_tshirt_unisex,
     d1.Myntra_tshirt,
+
+    d1.Myntra_winter_male,
+    d1.Myntra_winter_female,
     d1.Myntra_winter,
+
+    d1.Myntra_other_male,
+    d1.Myntra_other_female,
+    d1.Myntra_other_unisex,
     d1.Myntra_other,
+
+    d1.Myntra_other_unmapped_male,
+    d1.Myntra_other_unmapped_female,
+    d1.Myntra_other_unmapped_NA,
     d1.Myntra_other_unmapped,
+
     d1.Myntra_all,
+
 
     d1.Nykaa_denim,
     d1.Nykaa_pant_and_cargos,
@@ -588,8 +797,8 @@ step7 AS (
     d1.meta_other AS "META_MD_OTHER",
     d1.meta_other_unmapped AS "META_MD_OTHER_UNMAPPED",
 
-    d1.meta_outcome_leads AS "META_MD_OBJ_OUTCOME_LEADS",
-    d1.meta_link_clicks AS "META_MD_OBJ_LINK_CLICKS",
+    d1.meta_OUTCOME_LEADS AS "META_MD_OBJ_OUTCOME_LEADS",
+    d1.meta_link_CLICKS AS "META_MD_OBJ_LINK_CLICKS",
     d1.meta_outcome_awareness AS "META_MD_OBJ_OUTCOME_AWARENESS",
     d1.meta_conversions AS "META_MD_OBJ_CONVERSIONS",
     d1.meta_app_installs_aaa AS "META_MD_OBJ_APP_INSTALLS_AAA",
@@ -598,9 +807,8 @@ step7 AS (
     d1.meta_catalog AS "META_MD_OBJ_CATALOG",
     d1.meta_prospecting AS "META_MD_OBJ_PROSPECTING",
     d1.meta_retargeting AS "META_MD_OBJ_RETARGETING",
-    (d1.meta_outcome_sales_brand + d1.meta_outcome_sales_non_brand) AS "META_MD_OBJ_OTHER_OUTCOME_SALES",
-    d1.meta_outcome_sales_brand AS "META_MD_OBJ_OUTCOME_SALES_BRAND",
-    d1.meta_outcome_sales_non_brand AS "META_MD_OBJ_OUTCOME_SALES_NON_BRAND",
+    d1.meta_outcome_sales_brand AS "META_MD_OBJ_OUTCOME_SALES_brand",
+    d1.meta_outcome_sales_non_brand AS "META_MD_OBJ_OUTCOME_SALES_non_brand",
 
     d1.meta_all as "META_MD_META_ALL",
 
@@ -614,14 +822,49 @@ step7 AS (
 
     d1.Google_all AS "GOOGLE_MD_GOOGLE_ALL",
 
+    d1.d2c_denim_male AS "D2C_Y_DENIM_MALE",
+    d1.d2c_denim_female AS "D2C_Y_DENIM_FEMALE",
+    d1.d2c_denim_na AS "D2C_Y_DENIM_NA",
     d1.d2c_denim AS "D2C_Y_DENIM",
+
+    d1.d2c_pant_and_cargos_male AS "D2C_Y_PANT_AND_CARGOS_MALE",
+    d1.d2c_pant_and_cargos_female AS "D2C_Y_PANT_AND_CARGOS_FEMALE",
+    d1.d2c_pant_and_cargos_na AS "D2C_Y_PANT_AND_CARGOS_NA",
     d1.d2c_pant_and_cargos AS "D2C_Y_PANT_AND_CARGOS",
+
+    d1.d2c_shirt_male AS "D2C_Y_SHIRT_MALE",
+    d1.d2c_shirt_female AS "D2C_Y_SHIRT_FEMALE",
+    d1.d2c_shirt_na AS "D2C_Y_SHIRT_NA",
     d1.d2c_shirt AS "D2C_Y_SHIRT",
+
+    d1.d2c_tshirt_male AS "D2C_Y_TSHIRT_MALE",
+    d1.d2c_tshirt_female AS "D2C_Y_TSHIRT_FEMALE",
+    d1.d2c_tshirt_unisex AS "D2C_Y_TSHIRT_UNISEX",
+    d1.d2c_tshirt_na AS "D2C_Y_TSHIRT_NA",
     d1.d2c_tshirt AS "D2C_Y_TSHIRT",
+
+    d1.d2c_winter_male AS "D2C_Y_WINTER_MALE",
+    d1.d2c_winter_female AS "D2C_Y_WINTER_FEMALE",
+    d1.d2c_winter_na AS "D2C_Y_WINTER_NA",
     d1.d2c_winter AS "D2C_Y_WINTER",
+
+    d1.d2c_other_male AS "D2C_Y_OTHER_MALE",
+    d1.d2c_other_female AS "D2C_Y_OTHER_FEMALE",
+    d1.d2c_other_unisex AS "D2C_Y_OTHER_UNISEX",
+    d1.d2c_other_na AS "D2C_Y_OTHER_NA",
     d1.d2c_other AS "D2C_Y_OTHER",
+
+    d1.d2c_other_unmapped_male AS "D2C_Y_OTHER_UNMAPPED_MALE",
+    d1.d2c_other_unmapped_female AS "D2C_Y_OTHER_UNMAPPED_FEMALE",
+    d1.d2c_other_unmapped_na AS "D2C_Y_OTHER_UNMAPPED_NA",
     d1.d2c_other_unmapped AS "D2C_Y_OTHER_UNMAPPED",
+
+    d1.d2c_male AS "D2C_Y_MALE",
+    d1.d2c_female AS "D2C_Y_FEMALE",
+    d1.d2c_unisex AS "D2C_Y_UNISEX",
+    d1.d2c_NA AS "D2C_Y_NA",
     d1.d2c_all AS "D2C_Y_ALL",
+
 
     d1.Ajio_denim AS "AJIO_Y_DENIM",
     d1.Ajio_pant_and_cargos AS "AJIO_Y_PANT_AND_CARGOS",
@@ -659,14 +902,39 @@ step7 AS (
     d1.Cust_other_unmapped AS "CUST_Y_OTHER_UNMAPPED",
     d1.Cust_all AS "CUST_Y_ALL",
 
-    d1.Flipkart_denim AS "FLIPKART_Y_DENIM",
-    d1.Flipkart_pant_and_cargos AS "FLIPKART_Y_PANT_AND_CARGOS",
-    d1.Flipkart_shirt AS "FLIPKART_Y_SHIRT",
-    d1.Flipkart_tshirt AS "FLIPKART_Y_TSHIRT",
-    d1.Flipkart_winter AS "FLIPKART_Y_WINTER",
-    d1.Flipkart_other AS "FLIPKART_Y_OTHER",
-    d1.Flipkart_other_unmapped AS "FLIPKART_Y_OTHER_UNMAPPED",
-    d1.Flipkart_all AS "FLIPKART_Y_ALL",
+    d1.Flipkart_denim_male AS "Flipkart_Y_DENIM_MALE",
+    d1.Flipkart_denim_female AS "Flipkart_Y_DENIM_FEMALE",
+    d1.Flipkart_denim AS "Flipkart_Y_DENIM",
+    
+    d1.Flipkart_pant_and_cargos_male AS "Flipkart_Y_PANT_AND_CARGOS_MALE",
+    d1.Flipkart_pant_and_cargos_female AS "Flipkart_Y_PANT_AND_CARGOS_FEMALE",
+    d1.Flipkart_pant_and_cargos_unisex AS "Flipkart_Y_PANT_AND_CARGOS_UNISEX",
+    d1.Flipkart_pant_and_cargos AS "Flipkart_Y_PANT_AND_CARGOS",
+    
+    d1.Flipkart_shirt_male AS "Flipkart_Y_SHIRT_MALE",
+    d1.Flipkart_shirt_female AS "Flipkart_Y_SHIRT_FEMALE",
+    d1.Flipkart_shirt AS "Flipkart_Y_SHIRT",
+    
+    d1.Flipkart_tshirt_male AS "Flipkart_Y_TSHIRT_MALE",
+    d1.Flipkart_tshirt_female AS "Flipkart_Y_TSHIRT_FEMALE",
+    d1.Flipkart_tshirt_unisex AS "Flipkart_Y_TSHIRT_UNISEX",
+    d1.Flipkart_tshirt AS "Flipkart_Y_TSHIRT",
+    
+    d1.Flipkart_winter_male AS "Flipkart_Y_WINTER_MALE",
+    d1.Flipkart_winter_female AS "Flipkart_Y_WINTER_FEMALE",
+    d1.Flipkart_winter AS "Flipkart_Y_WINTER",
+    
+    d1.Flipkart_other_male AS "Flipkart_Y_OTHER_MALE",
+    d1.Flipkart_other_female AS "Flipkart_Y_OTHER_FEMALE",
+    d1.Flipkart_other_unisex AS "Flipkart_Y_OTHER_UNISEX",
+    d1.Flipkart_other AS "Flipkart_Y_OTHER",
+    
+    d1.Flipkart_other_unmapped_male AS "Flipkart_Y_OTHER_UNMAPPED_MALE",
+    d1.Flipkart_other_unmapped_female AS "Flipkart_Y_OTHER_UNMAPPED_FEMALE",
+    d1.Flipkart_other_unmapped_NA AS "Flipkart_Y_OTHER_UNMAPPED_NA",
+    d1.Flipkart_other_unmapped AS "Flipkart_Y_OTHER_UNMAPPED",
+    
+    d1.Flipkart_all AS "Flipkart_Y_ALL",
 
     d1.Jiomart_denim AS "JIOMART_Y_DENIM",
     d1.Jiomart_pant_and_cargos AS "JIOMART_Y_PANT_AND_CARGOS",
@@ -686,14 +954,40 @@ step7 AS (
     d1.Meesho_other_unmapped AS "MEESHO_Y_OTHER_UNMAPPED",
     d1.Meesho_all AS "MEESHO_Y_ALL",
 
+    d1.Myntra_denim_male AS "MYNTRA_Y_DENIM_MALE",
+    d1.Myntra_denim_female AS "MYNTRA_Y_DENIM_FEMALE",
     d1.Myntra_denim AS "MYNTRA_Y_DENIM",
+
+    d1.Myntra_pant_and_cargos_male AS "MYNTRA_Y_PANT_AND_CARGOS_MALE",
+    d1.Myntra_pant_and_cargos_female AS "MYNTRA_Y_PANT_AND_CARGOS_FEMALE",
+    d1.Myntra_pant_and_cargos_unisex AS "MYNTRA_Y_PANT_AND_CARGOS_UNISEX",
     d1.Myntra_pant_and_cargos AS "MYNTRA_Y_PANT_AND_CARGOS",
+
+    d1.Myntra_shirt_male AS "MYNTRA_Y_SHIRT_MALE",
+    d1.Myntra_shirt_female AS "MYNTRA_Y_SHIRT_FEMALE",
     d1.Myntra_shirt AS "MYNTRA_Y_SHIRT",
+
+    d1.Myntra_tshirt_male AS "MYNTRA_Y_TSHIRT_MALE",
+    d1.Myntra_tshirt_female AS "MYNTRA_Y_TSHIRT_FEMALE",
+    d1.Myntra_tshirt_unisex AS "MYNTRA_Y_TSHIRT_UNISEX",
     d1.Myntra_tshirt AS "MYNTRA_Y_TSHIRT",
+
+    d1.Myntra_winter_male AS "MYNTRA_Y_WINTER_MALE",
+    d1.Myntra_winter_female AS "MYNTRA_Y_WINTER_FEMALE",
     d1.Myntra_winter AS "MYNTRA_Y_WINTER",
+
+    d1.Myntra_other_male AS "MYNTRA_Y_OTHER_MALE",
+    d1.Myntra_other_female AS "MYNTRA_Y_OTHER_FEMALE",
+    d1.Myntra_other_unisex AS "MYNTRA_Y_OTHER_UNISEX",
     d1.Myntra_other AS "MYNTRA_Y_OTHER",
+
+    d1.Myntra_other_unmapped_male AS "MYNTRA_Y_OTHER_UNMAPPED_MALE",
+    d1.Myntra_other_unmapped_female AS "MYNTRA_Y_OTHER_UNMAPPED_FEMALE",
+    d1.Myntra_other_unmapped_NA AS "MYNTRA_Y_OTHER_UNMAPPED_NA",
     d1.Myntra_other_unmapped AS "MYNTRA_Y_OTHER_UNMAPPED",
+
     d1.Myntra_all AS "MYNTRA_Y_ALL",
+
 
     d1.Nykaa_denim AS "NYKAA_Y_DENIM",
     d1.Nykaa_pant_and_cargos AS "NYKAA_Y_PANT_AND_CARGOS",

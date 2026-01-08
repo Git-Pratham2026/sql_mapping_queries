@@ -305,6 +305,7 @@ create table DS_d2c as
 (WITH base AS (
   SELECT 
     order_date,
+    category_name,
     subclass,
    COALESCE(SUM(orders_placed) FILTER (WHERE 
         UPPER(TRIM(state)) IN ('KARNATAKA', 'BANGALORE')), 0) AS Karnataka,
@@ -352,28 +353,34 @@ create table DS_d2c as
         UPPER(TRIM(state)) IN ('ASSAM', 'MEGHALAYA', 'TRIPURA', 'ARUNACHAL PRADESH', 'NAGALAND', 'MANIPUR', 'MIZORAM', 'SIKKIM')), 0) AS NE
   FROM bewakoof_orders.bewakoof_d2c_orders_01jan2024_09oct2025
   WHERE order_date BETWEEN '2024-01-01' AND '2025-09-30'
-  GROUP BY order_date,subclass
+  GROUP BY order_date,subclass, category_name
 ),
 unpivoted as (
-SELECT order_date AS "Date", 'APT' AS "Geo",subclass, APT AS metric FROM base
-  UNION ALL SELECT order_date, 'Maha',subclass,  Maha FROM base
-  UNION ALL SELECT order_date, 'Karnataka',subclass,  Karnataka FROM base
-  UNION ALL SELECT order_date, 'Delhi_UP_H',subclass,  Delhi_UP_H FROM base
-  UNION ALL SELECT order_date, 'Tamil_Nadu',subclass,  Tamil_Nadu FROM base
-  UNION ALL SELECT order_date, 'Gujarat',subclass,  Gujarat FROM base
-  UNION ALL SELECT order_date, 'West_Bengal',subclass,  West_Bengal FROM base
-  UNION ALL SELECT order_date, 'PB_HP_JK',subclass,  PB_HP_JK FROM base
-  UNION ALL SELECT order_date, 'Rajasthan',subclass,  Rajasthan FROM base
-  UNION ALL SELECT order_date, 'Kerala',subclass,  Kerala FROM base
-  UNION ALL SELECT order_date, 'MP',subclass,  MP FROM base
-  UNION ALL SELECT order_date, 'Odisha',subclass,  Odisha FROM base
-  UNION ALL SELECT order_date, 'NE',subclass,  NE FROM base
-  UNION ALL SELECT order_date, 'BiharJ',subclass,  BiharJ FROM base
+SELECT category_name,order_date AS "Date", 'APT' AS "Geo",subclass, APT AS metric FROM base
+  UNION ALL SELECT category_name,order_date, 'Maha',subclass,  Maha FROM base
+  UNION ALL SELECT category_name,order_date, 'Karnataka',subclass,  Karnataka FROM base
+  UNION ALL SELECT category_name,order_date, 'Delhi_UP_H',subclass,  Delhi_UP_H FROM base
+  UNION ALL SELECT category_name,order_date, 'Tamil_Nadu',subclass,  Tamil_Nadu FROM base
+  UNION ALL SELECT category_name,order_date, 'Gujarat',subclass,  Gujarat FROM base
+  UNION ALL SELECT category_name,order_date, 'West_Bengal',subclass,  West_Bengal FROM base
+  UNION ALL SELECT category_name,order_date, 'PB_HP_JK',subclass,  PB_HP_JK FROM base
+  UNION ALL SELECT category_name,order_date, 'Rajasthan',subclass,  Rajasthan FROM base
+  UNION ALL SELECT category_name,order_date, 'Kerala',subclass,  Kerala FROM base
+  UNION ALL SELECT category_name,order_date, 'MP',subclass,  MP FROM base
+  UNION ALL SELECT category_name,order_date, 'Odisha',subclass,  Odisha FROM base
+  UNION ALL SELECT category_name,order_date, 'NE',subclass,  NE FROM base
+  UNION ALL SELECT category_name,order_date, 'BiharJ',subclass,  BiharJ FROM base
 ),
 categorized AS (
   SELECT 
     "Date",
     "Geo",
+    CASE
+      when category_name ilike '%women%' then 'female'
+      when category_name ilike '%men%' and category_name not ilike '%women%' then 'male'
+      when category_name ilike '%unisex%' then 'unisex'
+      else 'NA'
+    END as gender_group,
     CASE 
       when subclass in ('Denim','Jeans') then 'denim'
       when subclass in ('Casual Pants','Joggers','Pant','Track Pant','Trousers') then 'pant_and_cargos'
@@ -392,13 +399,47 @@ categorized AS (
 SELECT 
   "Date",
   "Geo",
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS d2c_denim_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS d2c_denim_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS d2c_denim_na,
   COALESCE(SUM(CASE WHEN campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS d2c_denim,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS d2c_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS d2c_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS d2c_pant_and_cargos_na,
   COALESCE(SUM(CASE WHEN campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS d2c_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS d2c_shirt_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS d2c_shirt_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS d2c_shirt_na,
   COALESCE(SUM(CASE WHEN campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS d2c_shirt,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS d2c_tshirt_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS d2c_tshirt_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS d2c_tshirt_unisex,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS d2c_tshirt_na,
   COALESCE(SUM(CASE WHEN campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS d2c_tshirt,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS d2c_winter_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS d2c_winter_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS d2c_winter_na,
   COALESCE(SUM(CASE WHEN campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS d2c_winter,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS d2c_other_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS d2c_other_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS d2c_other_unisex,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and campaign_group = 'other' THEN metric ELSE 0 END), 0) AS d2c_other_na,
   COALESCE(SUM(CASE WHEN campaign_group = 'other' THEN metric ELSE 0 END), 0) AS d2c_other,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS d2c_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS d2c_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'na' and campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS d2c_other_unmapped_na,
   COALESCE(SUM(CASE WHEN campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS d2c_other_unmapped,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' THEN metric ELSE 0 END), 0) AS d2c_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' THEN metric ELSE 0 END), 0) AS d2c_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' THEN metric ELSE 0 END), 0) AS d2c_unisex,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' THEN metric ELSE 0 END), 0) AS d2c_NA,
   sum(metric) as d2c_all
 FROM categorized
 GROUP BY "Date", "Geo"
@@ -409,7 +450,7 @@ create table DS_all_mp_orders as (
 WITH base AS (
   SELECT 
     order_date,
-    subclass,
+    subclass,gender,
 	channel,
     COALESCE(SUM(sum_of_quantity) FILTER (WHERE state = 'Karnataka'), 0) AS Karnataka,
     COALESCE(SUM(sum_of_quantity) FILTER (WHERE state IN ('Uttarakhand', 'Uttar Pradesh', 'Delhi', 'Haryana')), 0) AS Delhi_UP_H,
@@ -427,29 +468,35 @@ WITH base AS (
     COALESCE(SUM(sum_of_quantity) FILTER (WHERE state IN ('Assam', 'Meghalaya', 'Tripura', 'Arunachal Pradesh', 'Manipur', 'Sikkim', 'Nagaland', 'Mizoram')), 0) AS NE
   FROM bewakoof_orders.bewakoof_marketplace_orders_01jan2024_30sept2025
   WHERE order_date BETWEEN '2024-01-01' AND '2025-09-30'
-  GROUP BY order_date, subclass, channel
+  GROUP BY order_date, subclass, channel, gender
 ),
 unpivoted AS (
-  SELECT channel,subclass,order_date AS "Date", 'APT' AS "Geo",  APT AS metric FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Maha',  Maha FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Karnataka',  Karnataka FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Delhi_UP_H',  Delhi_UP_H FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Tamil_Nadu',  Tamil_Nadu FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Gujarat',  Gujarat FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'West_Bengal',  West_Bengal FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'PB_HP_JK',  PB_HP_JK FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Rajasthan',  Rajasthan FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Kerala',  Kerala FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'MP',  MP FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'Odisha',  Odisha FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'NE',  NE FROM base
-  UNION ALL SELECT channel,subclass,order_date, 'BiharJ',  BiharJ FROM base
+  SELECT gender,channel,subclass,order_date AS "Date", 'APT' AS "Geo",  APT AS metric FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Maha',  Maha FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Karnataka',  Karnataka FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Delhi_UP_H',  Delhi_UP_H FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Tamil_Nadu',  Tamil_Nadu FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Gujarat',  Gujarat FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'West_Bengal',  West_Bengal FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'PB_HP_JK',  PB_HP_JK FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Rajasthan',  Rajasthan FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Kerala',  Kerala FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'MP',  MP FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'Odisha',  Odisha FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'NE',  NE FROM base
+  UNION ALL SELECT gender,channel,subclass,order_date, 'BiharJ',  BiharJ FROM base
 ),
 categorized AS (
   SELECT 
     "Date",
     "Geo",
 	channel,
+    CASE
+      when gender = 'Men' then 'male'
+      when gender = 'Women' then 'female'
+      when gender = 'Unisex' then 'unisex'
+      else 'NA'
+    end as gender_group,
     CASE
       when subclass in ('Denim','Jeans') then 'denim'
       when subclass in ('Casual Pants','Joggers','Pant','Track Pant','Trousers') then 'pant_and_cargos'
@@ -467,21 +514,69 @@ categorized AS (
 SELECT 
   "Date",
   "Geo",
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Myntra' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_denim_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Myntra' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_denim_female,
   COALESCE(SUM(CASE WHEN channel = 'Myntra' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Myntra_denim,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Myntra' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Myntra' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and channel = 'Myntra' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_pant_and_cargos_unisex,
   COALESCE(SUM(CASE WHEN channel = 'Myntra' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Myntra_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Myntra' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_shirt_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Myntra' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_shirt_female,
   COALESCE(SUM(CASE WHEN channel = 'Myntra' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Myntra_shirt,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Myntra' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_tshirt_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Myntra' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_tshirt_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and channel = 'Myntra' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_tshirt_unisex,
   COALESCE(SUM(CASE WHEN channel = 'Myntra' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Myntra_tshirt,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Myntra' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_winter_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Myntra' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_winter_female,
   COALESCE(SUM(CASE WHEN channel = 'Myntra' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Myntra_winter,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Myntra' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_other_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Myntra' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_other_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and channel = 'Myntra' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_other_unisex,
   COALESCE(SUM(CASE WHEN channel = 'Myntra' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Myntra_other,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Myntra' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Myntra' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and channel = 'Myntra' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_other_unmapped_NA,
   COALESCE(SUM(CASE WHEN channel = 'Myntra' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Myntra_other_unmapped,
   COALESCE(SUM(CASE WHEN channel = 'Myntra'  THEN metric ELSE 0 END), 0) AS Myntra_all,
   
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Flipkart' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Flipkart_denim_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Flipkart' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Flipkart_denim_female,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart' AND campaign_group = 'denim' THEN metric ELSE 0 END), 0) AS Flipkart_denim,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Flipkart' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Flipkart_pant_and_cargos_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Flipkart' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Flipkart_pant_and_cargos_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and channel = 'Flipkart' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Flipkart_pant_and_cargos_unisex,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart' AND campaign_group = 'pant_and_cargos' THEN metric ELSE 0 END), 0) AS Flipkart_pant_and_cargos,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Flipkart' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Flipkart_shirt_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Flipkart' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Flipkart_shirt_female,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart' AND campaign_group = 'shirt' THEN metric ELSE 0 END), 0) AS Flipkart_shirt,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Flipkart' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Flipkart_tshirt_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Flipkart' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Flipkart_tshirt_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and channel = 'Flipkart' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Flipkart_tshirt_unisex,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart' AND campaign_group = 't-shirt' THEN metric ELSE 0 END), 0) AS Flipkart_tshirt,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Flipkart' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Flipkart_winter_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Flipkart' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Flipkart_winter_female,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart' AND campaign_group = 'winter' THEN metric ELSE 0 END), 0) AS Flipkart_winter,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Flipkart' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Flipkart_other_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Flipkart' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Flipkart_other_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'unisex' and channel = 'Flipkart' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Flipkart_other_unisex,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart' AND campaign_group = 'other' THEN metric ELSE 0 END), 0) AS Flipkart_other,
+
+  COALESCE(SUM(CASE WHEN gender_group = 'male' and channel = 'Flipkart' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Flipkart_other_unmapped_male,
+  COALESCE(SUM(CASE WHEN gender_group = 'female' and channel = 'Flipkart' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Flipkart_other_unmapped_female,
+  COALESCE(SUM(CASE WHEN gender_group = 'NA' and channel = 'Flipkart' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Flipkart_other_unmapped_NA,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart' AND campaign_group = 'other_unmapped' THEN metric ELSE 0 END), 0) AS Flipkart_other_unmapped,
   COALESCE(SUM(CASE WHEN channel = 'Flipkart'  THEN metric ELSE 0 END), 0) AS Flipkart_all,
   
@@ -647,6 +742,12 @@ create table DS_crm_spends as (SELECT
 
 create table DS_all_mp_spends as (with categorized as(SELECT 
     campaign_date,
+    CASE
+      when gender = 'Men' then 'male'
+      when gender = 'Women' then 'female'
+      when gender = 'Unisex' then 'unisex'
+      else 'NA'
+    end as gender_group,
     CASE 
       WHEN lower(new_mapped_category) in ('denims', 'women''s denims') then 'denim'
       WHEN lower(new_mapped_category) in ('women''s joggers') then 'joggers'
@@ -706,3 +807,5 @@ SELECT
 FROM categorized
 GROUP BY "Date"
 ORDER BY "Date");
+
+
