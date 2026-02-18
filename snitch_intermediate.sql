@@ -1,7 +1,7 @@
-create table DS_fb_ads as (
+create table DS_fb_campaign as (
   WITH base AS (
     SELECT 
-      campaign_date,objective,region,
+      campaign_date,objective,campaign_name,region,
       COALESCE(SUM(spend) FILTER (WHERE region = 'Karnataka'), 0) AS Karnataka,
       COALESCE(SUM(spend) FILTER (WHERE region IN ('Uttarakhand', 'Uttar Pradesh','Delhi','Haryana')), 0) AS Delhi_UP_H,
       COALESCE(SUM(spend) FILTER (WHERE region IN ('Chandigarh', 'Punjab region','Jammu and Kashmir','Himachal Pradesh')), 0) AS PB_HP_JK,
@@ -18,34 +18,108 @@ create table DS_fb_ads as (
       COALESCE(SUM(spend) FILTER (WHERE region IN ('Assam', 'Meghalaya', 'Tripura', 'Arunachal Pradesh', 'Manipur', 'Sikkim', 'Nagaland', 'Mizoram')), 0) AS NE
     FROM snitch_fb_ads.snitch_fb_cmp_geo
     WHERE campaign_date BETWEEN '2024-01-01' AND '2026-01-31'
-    GROUP BY campaign_date, objective, region
+    GROUP BY campaign_date, objective,campaign_name, region
   )
   ,unpivoted AS (
-    SELECT objective,campaign_date AS "Date", 'APT' AS "Geo", APT AS metric FROM base
-    UNION ALL SELECT objective,campaign_date, 'Maha', Maha FROM base
-    UNION ALL SELECT objective,campaign_date, 'Karnataka', Karnataka FROM base
-    UNION ALL SELECT objective,campaign_date, 'Delhi_UP_H', Delhi_UP_H FROM base
-    UNION ALL SELECT objective,campaign_date, 'Tamil_Nadu', Tamil_Nadu FROM base
-    UNION ALL SELECT objective,campaign_date, 'Gujarat', Gujarat FROM base
-    UNION ALL SELECT objective,campaign_date, 'West_Bengal', West_Bengal FROM base
-    UNION ALL SELECT objective,campaign_date, 'PB_HP_JK', PB_HP_JK FROM base
-    UNION ALL SELECT objective,campaign_date, 'Rajasthan', Rajasthan FROM base
-    UNION ALL SELECT objective,campaign_date, 'Kerala', Kerala FROM base
-    UNION ALL SELECT objective,campaign_date, 'MP', MP FROM base
-    UNION ALL SELECT objective,campaign_date, 'Odisha', Odisha FROM base
-    UNION ALL SELECT objective,campaign_date, 'NE', NE FROM base
-    UNION ALL SELECT objective,campaign_date, 'BiharJ', BiharJ FROM base
+    SELECT objective,campaign_name,campaign_date AS "Date", 'APT' AS "Geo", APT AS metric FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Maha', Maha FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Karnataka', Karnataka FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Delhi_UP_H', Delhi_UP_H FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Tamil_Nadu', Tamil_Nadu FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Gujarat', Gujarat FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'West_Bengal', West_Bengal FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'PB_HP_JK', PB_HP_JK FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Rajasthan', Rajasthan FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Kerala', Kerala FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'MP', MP FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'Odisha', Odisha FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'NE', NE FROM base
+    UNION ALL SELECT objective,campaign_name,campaign_date, 'BiharJ', BiharJ FROM base
   )
+ , categorized as (
+     select 
+	 "Date",
+    "Geo",
+	objective,
+	CASE 
+	WHEN campaign_name = 'Prospect_Videos' then 'prospect_videos'
+	WHEN campaign_name ilike '%retargeting%' or campaign_name ilike '%remarketing%' then 'retargeting'
+	when campaign_name ilike '%prospect%' and campaign_name != 'prospect_videos' then 'other_prospect'
+	when campaign_name ilike '%%advantage%' then 'advantage'
+	when campaign_name ilike '%plus%' then 'plus'
+	when campaign_name ilike '%lookalike%' then 'lookalike'
+	else 'others'
+END AS campaign_mapping,
+metric
+from unpivoted
+ )
   SELECT 
     "Date",
     "Geo",
+
+	COALESCE(SUM(
+    CASE 
+        WHEN campaign_mapping = 'prospect_videos' 
+        THEN metric 
+        ELSE 0 
+    END
+), 0) AS grp52_meta_prospect_videos,
+
+	COALESCE(SUM(
+    CASE 
+        WHEN campaign_mapping = 'retargeting'
+        THEN metric 
+        ELSE 0 
+    END
+), 0) AS grp52_meta_retargeting,
+
+	COALESCE(SUM(
+    CASE 
+        when campaign_mapping = 'other_prospect'
+        THEN metric 
+        ELSE 0 
+    END
+), 0) AS grp52_meta_other_prospect,
+
+	COALESCE(SUM(
+    CASE 
+        when campaign_mapping = 'advantage'
+        THEN metric 
+        ELSE 0 
+    END
+), 0) AS grp52_meta_advantage,
+
+	COALESCE(SUM(
+    CASE 
+        when campaign_mapping = 'plus'
+        THEN metric 
+        ELSE 0 
+    END
+), 0) AS grp52_meta_plus,
+
+	COALESCE(SUM(
+    CASE 
+        when campaign_mapping = 'lookalike'
+        THEN metric 
+        ELSE 0 
+    END
+), 0) AS grp52_meta_lookalike,
+
+	COALESCE(SUM(
+    CASE 
+        when campaign_mapping = 'others'
+        THEN metric 
+        ELSE 0 
+    END
+), 0) AS grp52_meta_other_campaign_names,
+
     COALESCE(SUM(
     CASE 
         WHEN objective = 'OUTCOME_SALES' 
         THEN metric 
         ELSE 0 
     END
-), 0) AS meta_OUTCOME_SALES,
+), 0) AS grp53_meta_OUTCOME_SALES,
 
 COALESCE(SUM(
     CASE 
@@ -53,7 +127,7 @@ COALESCE(SUM(
         THEN metric 
         ELSE 0 
     END
-), 0) AS meta_PRODUCT_CATALOG_SALES,
+), 0) AS grp53_meta_PRODUCT_CATALOG_SALES,
 
 COALESCE(SUM(
     CASE 
@@ -61,20 +135,22 @@ COALESCE(SUM(
         THEN metric 
         ELSE 0 
     END
-), 0) AS meta_other,
+), 0) AS grp53_meta_other_objectives,
+
 	coalesce(sum(metric),0) as meta_all 
-  FROM unpivoted
+  FROM categorized
   GROUP BY "Date", "Geo"
   ORDER BY "Date", "Geo"
 );
 
 
 
-CREATE table DS_google AS (
+
+CREATE table DS_google_campaign AS (
     WITH geo_data AS (
       SELECT 
         campaign_date,
-        campaign_type,
+       campaign_name,campaign_type,
         spend,
         COALESCE(geo_state, geo_region) AS geo
       FROM snitch_gads.snitch_gads_cmp_geo
@@ -83,7 +159,7 @@ CREATE table DS_google AS (
     base AS (
       SELECT 
         campaign_date,
-         campaign_type,
+        campaign_name,campaign_type,
         COALESCE(SUM(spend) FILTER (WHERE geo = 'Karnataka'), 0) AS Karnataka,
         COALESCE(SUM(spend) FILTER (WHERE geo IN ('Uttarakhand', 'Uttar Pradesh', 'Delhi', 'Haryana')), 0) AS Delhi_UP_H,
         COALESCE(SUM(spend) FILTER (WHERE geo IN ('Chandigarh', 'Punjab', 'Jammu and Kashmir', 'Himachal Pradesh')), 0) AS PB_HP_JK,
@@ -99,28 +175,32 @@ CREATE table DS_google AS (
         COALESCE(SUM(spend) FILTER (WHERE geo IN ('Chhattisgarh', 'Madhya Pradesh')), 0) AS MP,
         COALESCE(SUM(spend) FILTER (WHERE geo IN ('Assam', 'Meghalaya', 'Tripura', 'Arunachal Pradesh', 'Manipur', 'Nagaland', 'Sikkim', 'Mizoram')), 0) AS NE
       FROM geo_data
-      GROUP BY campaign_date,  campaign_type
+      GROUP BY campaign_date,campaign_name,  campaign_type
     ),
     unpivoted AS (
-      SELECT campaign_date AS "Date", 'APT' AS "Geo",  campaign_type, APT AS metric FROM base
-      UNION ALL SELECT campaign_date, 'Maha',  campaign_type, Maha FROM base
-      UNION ALL SELECT campaign_date, 'Karnataka',  campaign_type, Karnataka FROM base
-      UNION ALL SELECT campaign_date, 'Delhi_UP_H',  campaign_type, Delhi_UP_H FROM base
-      UNION ALL SELECT campaign_date, 'Tamil_Nadu',  campaign_type, Tamil_Nadu FROM base
-      UNION ALL SELECT campaign_date, 'Gujarat',  campaign_type, Gujarat FROM base
-      UNION ALL SELECT campaign_date, 'West_Bengal',  campaign_type, West_Bengal FROM base
-      UNION ALL SELECT campaign_date, 'PB_HP_JK',  campaign_type, PB_HP_JK FROM base
-      UNION ALL SELECT campaign_date, 'Rajasthan',  campaign_type, Rajasthan FROM base
-      UNION ALL SELECT campaign_date, 'Kerala',  campaign_type, Kerala FROM base
-      UNION ALL SELECT campaign_date, 'MP',  campaign_type, MP FROM base
-      UNION ALL SELECT campaign_date, 'Odisha',  campaign_type, Odisha FROM base
-      UNION ALL SELECT campaign_date, 'NE',  campaign_type, NE FROM base
-      UNION ALL SELECT campaign_date, 'BiharJ',  campaign_type, BiharJ FROM base
+      SELECT campaign_date AS "Date", 'APT' AS "Geo", campaign_name,campaign_type, APT AS metric FROM base
+      UNION ALL SELECT campaign_date, 'Maha', campaign_name,campaign_type, Maha FROM base
+      UNION ALL SELECT campaign_date, 'Karnataka', campaign_name,campaign_type, Karnataka FROM base
+      UNION ALL SELECT campaign_date, 'Delhi_UP_H', campaign_name,campaign_type, Delhi_UP_H FROM base
+      UNION ALL SELECT campaign_date, 'Tamil_Nadu', campaign_name,campaign_type, Tamil_Nadu FROM base
+      UNION ALL SELECT campaign_date, 'Gujarat', campaign_name,campaign_type, Gujarat FROM base
+      UNION ALL SELECT campaign_date, 'West_Bengal', campaign_name,campaign_type, West_Bengal FROM base
+      UNION ALL SELECT campaign_date, 'PB_HP_JK', campaign_name,campaign_type, PB_HP_JK FROM base
+      UNION ALL SELECT campaign_date, 'Rajasthan', campaign_name,campaign_type, Rajasthan FROM base
+      UNION ALL SELECT campaign_date, 'Kerala', campaign_name,campaign_type, Kerala FROM base
+      UNION ALL SELECT campaign_date, 'MP', campaign_name,campaign_type, MP FROM base
+      UNION ALL SELECT campaign_date, 'Odisha', campaign_name,campaign_type, Odisha FROM base
+      UNION ALL SELECT campaign_date, 'NE', campaign_name,campaign_type, NE FROM base
+      UNION ALL SELECT campaign_date, 'BiharJ', campaign_name,campaign_type, BiharJ FROM base
     ),
     categorized AS (
       SELECT 
         "Date",
         "Geo",
+		CASE
+			WHEN campaign_name 	= 'Brand_Performance_Max-Snitch' then 'brand'
+			when campaign_name 	!= 'Brand_Performance_Max-Snitch' and campaign_type = 'PERFORMANCE_MAX' then 'other_perfor_max'
+		end as campaign_mapping,
         CASE 
          WHEN campaign_type = 'PERFORMANCE_MAX' THEN 'PERFORMANCE_MAX'
 		 WHEN campaign_type = 'SEARCH' THEN 'SEARCH'
@@ -129,25 +209,40 @@ CREATE table DS_google AS (
 		 WHEN campaign_type = 'VIDEO' THEN 'VIDEO'
 		ELSE 'other'
         END AS campaign_group,
+		
         metric
       FROM unpivoted
     )
   SELECT 
   "Date",
   "Geo",
-  COALESCE(SUM(CASE WHEN campaign_group = 'PERFORMANCE_MAX' THEN metric ELSE 0 END), 0) 
-    AS google_PERFORMANCE_MAX,
+
+  COALESCE(SUM(CASE WHEN campaign_mapping = 'brand' THEN metric ELSE 0 END), 0) 
+    AS google_md_brand,
+	
+  COALESCE(SUM(CASE WHEN campaign_mapping = 'other_perfor_max' THEN metric ELSE 0 END), 0) 
+    AS google_md_other_perfor_max,
+  
+ COALESCE(SUM(CASE WHEN campaign_group = 'PERFORMANCE_MAX' THEN metric ELSE 0 END), 0) 
+    AS grp54_google_md_PERFORMANCE_MAX,
   COALESCE(SUM(CASE WHEN campaign_group = 'SEARCH' THEN metric ELSE 0 END), 0) 
-    AS google_SEARCH,
+    AS grp54_google_md_SEARCH,
   COALESCE(SUM(CASE WHEN campaign_group = 'MULTI_CHANNEL' THEN metric ELSE 0 END), 0) 
-    AS google_MULTI_CHANNEL,
+    AS grp54_google_md_MULTI_CHANNEL,
   COALESCE(SUM(CASE WHEN campaign_group = 'DEMAND_GEN' THEN metric ELSE 0 END), 0) 
-    AS google_DEMAND_GEN,
+    AS grp54_google_md_DEMAND_GEN,
   COALESCE(SUM(CASE WHEN campaign_group = 'VIDEO' THEN metric ELSE 0 END), 0) 
-    AS google_VIDEO,
+    AS grp54_google_md_VIDEO,
   COALESCE(SUM(CASE WHEN campaign_group = 'other' THEN metric ELSE 0 END), 0) 
-    AS google_other,
-  COALESCE(SUM(metric), 0) AS Google_all
+    AS grp54_google_md_other,
+	
+  COALESCE(SUM(metric), 0) AS Google_all ,
+  
+  COALESCE(SUM(metric), 0) - COALESCE(SUM(CASE WHEN campaign_group = 'PERFORMANCE_MAX' THEN metric ELSE 0 END), 0) 
+    as google_md_non_perf_max
+
+
+  
 FROM categorized
 GROUP BY "Date", "Geo"
 ORDER BY "Date", "Geo"
@@ -2466,4 +2561,106 @@ unpivoted AS (
   from unpivoted
   group by "Date","Geo"
   order by "Date","Geo"
+);
+
+
+
+select * from snitch_orders.snitch_stores_footfall_jul2025_1feb2026
+	  where order_date between '2024-01-01' and '2026-01-31'
+	  limit 100
+
+create table ds_stores_footfall_b4 as (
+with stores as (
+	SELECT distinct store FROM snitch_orders.snitch_stores_orders_jan2024_04feb2026
+	where order_Date <= '2025-06-30'
+),base as (
+	select order_date,
+	COALESCE(SUM(footfall) FILTER (WHERE state = 'Karnataka'), 0) AS Karnataka,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Uttarakhand', 'Uttar Pradesh','Delhi','Haryana')), 0) AS Delhi_UP_H,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Chandigarh', 'Punjab state','Jammu and Kashmir','Himachal Pradesh')), 0) AS PB_HP_JK,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Tamil Nadu', 'Puducherry')), 0) AS Tamil_Nadu,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Gujarat', 'Dadra and Nagar Haveli')), 0) AS Gujarat,
+      COALESCE(SUM(footfall) FILTER (WHERE state = 'West Bengal'), 0) AS West_Bengal,
+      COALESCE(SUM(footfall) FILTER (WHERE state = 'Rajasthan'), 0) AS Rajasthan,
+      COALESCE(SUM(footfall) FILTER (WHERE state = 'Kerala'), 0) AS Kerala,
+      COALESCE(SUM(footfall) FILTER (WHERE state = 'Odisha'), 0) AS Odisha,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Goa', 'Maharashtra')), 0) AS Maha,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Telangana', 'Andhra Pradesh')), 0) AS APT,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Bihar', 'Jharkhand')), 0) AS BiharJ,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Chhattisgarh', 'Madhya Pradesh')), 0) AS MP,
+      COALESCE(SUM(footfall) FILTER (WHERE state IN ('Assam', 'Meghalaya', 'Tripura', 'Arunachal Pradesh', 'Manipur', 'Sikkim', 'Nagaland', 'Mizoram')), 0) AS NE
+	  from snitch_orders.snitch_stores_footfall_jul2025_1feb2026
+	  where order_date between '2024-01-01' and '2026-01-31' and store in (select store from stores )
+	  group by order_date
+),
+unpivoted AS (
+    SELECT order_date AS "Date", 'APT' AS "Geo", APT AS metric FROM base
+    UNION ALL SELECT order_date, 'Maha', Maha FROM base
+    UNION ALL SELECT order_date, 'Karnataka', Karnataka FROM base
+    UNION ALL SELECT order_date, 'Delhi_UP_H', Delhi_UP_H FROM base
+    UNION ALL SELECT order_date, 'Tamil_Nadu', Tamil_Nadu FROM base
+    UNION ALL SELECT order_date, 'Gujarat', Gujarat FROM base
+    UNION ALL SELECT order_date, 'West_Bengal', West_Bengal FROM base
+    UNION ALL SELECT order_date, 'PB_HP_JK', PB_HP_JK FROM base
+    UNION ALL SELECT order_date, 'Rajasthan', Rajasthan FROM base
+    UNION ALL SELECT order_date, 'Kerala', Kerala FROM base
+    UNION ALL SELECT order_date, 'MP', MP FROM base
+    UNION ALL SELECT order_date, 'Odisha', Odisha FROM base
+    UNION ALL SELECT order_date, 'NE', NE FROM base
+    UNION ALL SELECT order_date, 'BiharJ', BiharJ FROM base
+  )
+  select "Date","Geo",sum(metric) as stores_footfall_b4_all
+  from unpivoted
+  group by "Date","Geo"
+  order by "Date","Geo"
+);
+
+
+create table DS_count_stores as (
+  WITH base AS (
+    SELECT 
+      order_date, lower(category) as category,customer_type,
+      COALESCE(count(distinct store) FILTER (WHERE state = 'Karnataka'), 0) AS Karnataka,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Delhi','Uttarakhand', 'Uttar Pradesh','Haryana')), 0) AS Delhi_UP_H,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Tamil Nadu', 'Puducherry')), 0) AS Tamil_Nadu,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Gujarat', 'Dadra and Nagar Haveli')), 0) AS Gujarat,
+      COALESCE(count(distinct store) FILTER (WHERE state = 'West Bengal'), 0) AS West_Bengal,
+      COALESCE(count(distinct store) FILTER (WHERE state = 'Rajasthan'), 0) AS Rajasthan,
+      COALESCE(count(distinct store) FILTER (WHERE state = 'Kerala'), 0) AS Kerala,
+      COALESCE(count(distinct store) FILTER (WHERE state = 'Odisha'), 0) AS Odisha,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Himachal Pradesh','Chandigarh', 'Punjab','Jammu and Kashmir')), 0) AS PB_HP_JK,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Goa', 'Maharashtra')), 0) AS Maha,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Telangana', 'Andhra Pradesh')), 0) AS APT,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Bihar', 'Jharkhand')), 0) AS BiharJ,	
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Chhattisgarh', 'Madhya Pradesh')), 0) AS MP,
+      COALESCE(count(distinct store) FILTER (WHERE state IN ('Assam', 'Meghalaya', 'Tripura', 'Arunachal Pradesh', 'Manipur', 'Sikkim', 'Nagaland', 'Mizoram')), 0) AS NE
+    FROM snitch_orders.snitch_stores_orders_jan2024_04feb2026 
+    WHERE order_date BETWEEN '2024-01-01' AND '2026-01-31' 
+    GROUP BY order_date, category,customer_type
+  )
+  ,unpivoted AS (
+    SELECT order_date AS "Date", 'APT' AS "Geo", category,customer_type, APT AS metric FROM base
+    UNION ALL SELECT order_date, 'Maha', category,customer_type, Maha FROM base
+    UNION ALL SELECT order_date, 'Karnataka', category,customer_type, Karnataka FROM base
+    UNION ALL SELECT order_date, 'Delhi_UP_H', category,customer_type, Delhi_UP_H FROM base
+    UNION ALL SELECT order_date, 'Tamil_Nadu', category,customer_type, Tamil_Nadu FROM base
+    UNION ALL SELECT order_date, 'Gujarat', category,customer_type, Gujarat FROM base
+    UNION ALL SELECT order_date, 'West_Bengal', category,customer_type, West_Bengal FROM base
+    UNION ALL SELECT order_date, 'Rajasthan', category,customer_type, Rajasthan FROM base
+    UNION ALL SELECT order_date, 'Kerala', category,customer_type, Kerala FROM base
+    UNION ALL SELECT order_date, 'MP', category,customer_type, MP FROM base
+    UNION ALL SELECT order_date, 'Odisha', category,customer_type, Odisha FROM base
+    UNION ALL SELECT order_date, 'PB_HP_JK', category,customer_type, PB_HP_JK FROM base
+    UNION ALL SELECT order_date, 'NE', category,customer_type, NE FROM base
+    UNION ALL SELECT order_date, 'BiharJ', category,customer_type, BiharJ FROM base
+ )
+  SELECT 
+    "Date",
+    "Geo",
+	
+	SUM(metric) AS stores_count_all
+    
+  FROM unpivoted
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
 );
