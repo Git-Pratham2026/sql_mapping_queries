@@ -2619,7 +2619,7 @@ unpivoted AS (
 create table DS_count_stores as (
   WITH base AS (
     SELECT 
-      order_date, lower(category) as category,customer_type,
+      order_date,
       COALESCE(count(distinct store) FILTER (WHERE state = 'Karnataka'), 0) AS Karnataka,
       COALESCE(count(distinct store) FILTER (WHERE state IN ('Delhi','Uttarakhand', 'Uttar Pradesh','Haryana')), 0) AS Delhi_UP_H,
       COALESCE(count(distinct store) FILTER (WHERE state IN ('Tamil Nadu', 'Puducherry')), 0) AS Tamil_Nadu,
@@ -2636,23 +2636,23 @@ create table DS_count_stores as (
       COALESCE(count(distinct store) FILTER (WHERE state IN ('Assam', 'Meghalaya', 'Tripura', 'Arunachal Pradesh', 'Manipur', 'Sikkim', 'Nagaland', 'Mizoram')), 0) AS NE
     FROM snitch_orders.snitch_stores_orders_jan2024_04feb2026 
     WHERE order_date BETWEEN '2024-01-01' AND '2026-01-31' 
-    GROUP BY order_date, category,customer_type
+    GROUP BY order_date
   )
   ,unpivoted AS (
-    SELECT order_date AS "Date", 'APT' AS "Geo", category,customer_type, APT AS metric FROM base
-    UNION ALL SELECT order_date, 'Maha', category,customer_type, Maha FROM base
-    UNION ALL SELECT order_date, 'Karnataka', category,customer_type, Karnataka FROM base
-    UNION ALL SELECT order_date, 'Delhi_UP_H', category,customer_type, Delhi_UP_H FROM base
-    UNION ALL SELECT order_date, 'Tamil_Nadu', category,customer_type, Tamil_Nadu FROM base
-    UNION ALL SELECT order_date, 'Gujarat', category,customer_type, Gujarat FROM base
-    UNION ALL SELECT order_date, 'West_Bengal', category,customer_type, West_Bengal FROM base
-    UNION ALL SELECT order_date, 'Rajasthan', category,customer_type, Rajasthan FROM base
-    UNION ALL SELECT order_date, 'Kerala', category,customer_type, Kerala FROM base
-    UNION ALL SELECT order_date, 'MP', category,customer_type, MP FROM base
-    UNION ALL SELECT order_date, 'Odisha', category,customer_type, Odisha FROM base
-    UNION ALL SELECT order_date, 'PB_HP_JK', category,customer_type, PB_HP_JK FROM base
-    UNION ALL SELECT order_date, 'NE', category,customer_type, NE FROM base
-    UNION ALL SELECT order_date, 'BiharJ', category,customer_type, BiharJ FROM base
+    SELECT order_date AS "Date", 'APT' AS "Geo",  APT AS metric FROM base
+    UNION ALL SELECT order_date, 'Maha',  Maha FROM base
+    UNION ALL SELECT order_date, 'Karnataka',  Karnataka FROM base
+    UNION ALL SELECT order_date, 'Delhi_UP_H',  Delhi_UP_H FROM base
+    UNION ALL SELECT order_date, 'Tamil_Nadu',  Tamil_Nadu FROM base
+    UNION ALL SELECT order_date, 'Gujarat',  Gujarat FROM base
+    UNION ALL SELECT order_date, 'West_Bengal',  West_Bengal FROM base
+    UNION ALL SELECT order_date, 'Rajasthan',  Rajasthan FROM base
+    UNION ALL SELECT order_date, 'Kerala',  Kerala FROM base
+    UNION ALL SELECT order_date, 'MP',  MP FROM base
+    UNION ALL SELECT order_date, 'Odisha',  Odisha FROM base
+    UNION ALL SELECT order_date, 'PB_HP_JK',  PB_HP_JK FROM base
+    UNION ALL SELECT order_date, 'NE',  NE FROM base
+    UNION ALL SELECT order_date, 'BiharJ',  BiharJ FROM base
  )
   SELECT 
     "Date",
