@@ -827,7 +827,7 @@ where ACCOUNT_ID = 602603885742540
   
   
 
-create table DS_d2c as (
+create table public.DS_d2c as (
   WITH base AS (
     SELECT 
       order_date, major_category,new_repeat,deal,payment_mode,
@@ -870,12 +870,12 @@ create table DS_d2c as (
       "Date",
       "Geo",
       CASE 
-        WHEN major_category ilike '%BVL%' THEN 'fragrance'
+        WHEN major_category ilike '%BVL%' or major_category ilike 'Fragrance' THEN 'fragrance'
   	else 'non_fragrance'
       END AS campaign_group_1,
       CASE 
-        WHEN major_category ilike '%BVL%' THEN 'fragrance_bath_and_body'
-        WHEN major_category ilike '%B&B%' THEN 'fragrance_bath_and_body'
+        WHEN major_category ilike '%BVL%' or major_category ilike 'Fragrance' THEN 'fragrance_bath_and_body'
+        WHEN major_category ilike '%B&B%' or major_category ilike 'Bath & Body' THEN 'fragrance_bath_and_body'
   	else 'non_fragrance_bath_and_body'
       END AS campaign_group_2,
       CASE
@@ -956,13 +956,12 @@ create table DS_d2c as (
 );
 
 
-
 select sum("D2C_Y_ALL_PRODUCTWISE") from ds_d2c
 
    select COUNT(distinct reference_code ) FROM bellavita_orders.bellavita_d2c_orders_jan2025_15MAR2026
     WHERE order_date BETWEEN '2025-01-01' AND '2026-03-15' and net_after_return_cancel != 0
 
-create table DS_d2c_orders as (
+create table public.DS_d2c_orders as (
   WITH base AS (
     SELECT 
       order_date, major_category,new_repeat,deal, payment_mode,
@@ -1005,12 +1004,12 @@ create table DS_d2c_orders as (
       "Date",
       "Geo",
       CASE 
-        WHEN major_category ilike '%BVL%' THEN 'fragrance'
+        WHEN major_category ilike '%BVL%' or major_category ilike 'Fragrance' THEN 'fragrance'
   	else 'non_fragrance'
       END AS campaign_group_1,
       CASE 
-        WHEN major_category ilike '%BVL%' THEN 'fragrance_bath_and_body'
-        WHEN major_category ilike '%B&B%' THEN 'fragrance_bath_and_body'
+        WHEN major_category ilike '%BVL%' or major_category ilike 'Fragrance' THEN 'fragrance_bath_and_body'
+        WHEN major_category ilike '%B&B%' or major_category ilike 'Bath & Body' THEN 'fragrance_bath_and_body'
   	else 'non_fragrance_bath_and_body'
       END AS campaign_group_2,
       CASE
@@ -1091,7 +1090,7 @@ create table DS_d2c_orders as (
 );
 
 
-create table DS_d2c_discounts_pct as(  
+create table public.DS_d2c_discounts_pct as(  
   WITH base AS (
     SELECT 
       order_date, major_category,new_repeat,deal, payment_mode,
@@ -1162,12 +1161,12 @@ create table DS_d2c_discounts_pct as(
       "Date",
       "Geo",
       CASE 
-        WHEN major_category ilike '%BVL%' THEN 'fragrance'
+        WHEN major_category ilike '%BVL%' or major_category ilike 'Fragrance' THEN 'fragrance'
   	else 'non_fragrance'
       END AS campaign_group_1,
       CASE 
-        WHEN major_category ilike '%BVL%' THEN 'fragrance_bath_and_body'
-        WHEN major_category ilike '%B&B%' THEN 'fragrance_bath_and_body'
+        WHEN major_category ilike '%BVL%' or major_category ilike 'Fragrance' THEN 'fragrance_bath_and_body'
+        WHEN major_category ilike '%B&B%' or major_category ilike 'Bath & Body' THEN 'fragrance_bath_and_body'
   	else 'non_fragrance_bath_and_body'
       END AS campaign_group_2,
       CASE
