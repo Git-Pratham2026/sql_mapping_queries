@@ -1,0 +1,964 @@
+DROP TABLE IF EXISTS public.DS14_blinkit_orders_day;
+create table public.DS14_blinkit_orders_day as (
+  WITH base AS (
+    SELECT 
+      order_date,
+      bgr,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('bangalore','bengaluru')), 0) AS bangalore,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('hyderabad')), 0) AS hyderabad,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('delhi-ncr','delhi','gurugram','noida')), 0) AS delhi,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('chennai')), 0) AS chennai,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('mumbai')), 0) AS mumbai,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('pune')), 0) AS pune,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('kolkata')), 0) AS kolkata,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) NOT IN ('bangalore', 'bengaluru', 'hyderabad', 'kolkata', 'pune', 'delhi-ncr', 'delhi', 'gurugram', 'noida','gurgaon', 'chennai', 'mumbai')),  0) AS other
+    FROM mtr_orders.mtr_blinkit_orders_mar2025_mar2026 
+    WHERE order_Date BETWEEN '2024-01-01' and '2026-02-28' -- and lower(gc_city) <> 'others'
+    GROUP BY order_date, bgr
+  )
+  ,unpivoted AS (
+    SELECT bgr, order_date AS "Date", 'Bangalore' AS "Geo",  bangalore AS metric FROM base
+    UNION ALL SELECT bgr, order_date, 'Hyderabad',  hyderabad FROM base
+    UNION ALL SELECT bgr, order_date, 'Delhi',  delhi FROM base
+    UNION ALL SELECT bgr, order_date, 'Chennai',  chennai FROM base
+    UNION ALL SELECT bgr, order_date, 'Mumbai',  mumbai FROM base
+    UNION ALL SELECT bgr, order_date, 'Pune',  pune FROM base
+    UNION ALL SELECT bgr, order_date, 'Kolkata',  kolkata FROM base
+    UNION ALL SELECT bgr, order_date, 'Other',  other FROM base
+  ),
+  categorized AS (
+    SELECT 
+      "Date",
+      "Geo",
+      CASE 
+            WHEN LOWER(bgr) ILIKE '%sambar powder%' 
+              OR LOWER(bgr) ILIKE '%veg masala%' 
+              OR LOWER(bgr) ILIKE '%rasaam powder%' 
+              OR LOWER(bgr) ILIKE '%rasam powder%' 
+              OR LOWER(bgr) ILIKE '%chutney powder%' 
+              OR LOWER(bgr) = 'masalas'
+            THEN 'veg_masala'
+
+            WHEN LOWER(bgr) ILIKE '%batter%' 
+            THEN 'batter'
+
+            WHEN LOWER(bgr) ILIKE '%red chilli powder%' 
+              OR LOWER(bgr) ILIKE '%hing%' 
+              OR LOWER(bgr) ILIKE '%kasmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%kashmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%coriander%' 
+              OR LOWER(bgr) ILIKE '%turmeric%' 
+              OR LOWER(bgr) ILIKE '%jeera%' 
+              OR LOWER(bgr) ILIKE '%spices%'
+              OR LOWER(bgr) ILIKE '%garam masala%'
+            THEN 'spices'
+
+            WHEN LOWER(bgr) ILIKE '%sweets%' 
+              AND LOWER(bgr) NOT ILIKE '%sweet mixes%' 
+            THEN 'sweets'
+
+            WHEN LOWER(bgr) ILIKE '%sweet mixes%' 
+            THEN 'sweet_mix'
+
+            WHEN  
+              LOWER(bgr) ILIKE '%idli mix%' 
+              OR LOWER(bgr) ILIKE '%puliyogare%' 
+              OR LOWER(bgr) ILIKE '%instant food mix%' 
+              OR LOWER(bgr) ILIKE '%dosa mix%' 
+              OR LOWER(bgr) ILIKE '%dhokla%' 
+              OR LOWER(bgr) ILIKE '%breakfast_mixes%' 
+            THEN 'breakfast'
+
+            WHEN LOWER(bgr) ILIKE '%vermicelli%'  THEN 'vermicelli'
+
+            WHEN LOWER(bgr) ILIKE '%3 minute%' 
+            		OR LOWER(bgr) ILIKE '%3%' 
+            		OR LOWER(bgr) ILIKE '%minute range%' 
+            THEN '3minbreakfast'
+
+            WHEN LOWER(bgr) ILIKE '%drink mix%' then 'health_drink_mix'
+
+            ELSE 'other'
+        END AS bgr_map,
+      metric
+    FROM unpivoted
+  )
+  SELECT 
+    "Date",
+    "Geo",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'veg_masala' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_VEG_MASALA",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_BATTER",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_SPICES",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweets' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_SWEETS",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweet_mix' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_SWEET_MIX",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) IN ('sweet_mix','sweets') THEN metric ELSE 0 END), 0) AS "GRP16A_BLINKIT_Y_SWEET_MIX+SWEETS",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'breakfast' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_BREAKFAST",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = '3minbreakfast' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_3_MIN_BREAKFAST",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'health_drink_mix' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_HEALTH_DRINK_MIX",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'other' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_OTHER",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'vermicelli' THEN metric ELSE 0 END), 0) AS "GRP16_BLINKIT_Y_VERMICELLI",
+   COALESCE(SUM(metric), 0) AS "GRP_BLINKIT_Y_ALL"
+  FROM categorized
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
+);
+
+DROP TABLE IF EXISTS public.DS17_instamart_orders_day;
+create table public.DS17_instamart_orders_day as (
+  WITH base AS (
+    SELECT 
+      order_date,
+      bgr,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('bangalore','bengaluru')), 0) AS bangalore,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('hyderabad')), 0) AS hyderabad,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('delhi-ncr','delhi','gurugram','noida')), 0) AS delhi,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('chennai')), 0) AS chennai,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('mumbai')), 0) AS mumbai,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('pune')), 0) AS pune,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('kolkata')), 0) AS kolkata,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) NOT IN ('bangalore', 'bengaluru', 'hyderabad', 'kolkata', 'pune', 'delhi-ncr', 'delhi', 'gurugram', 'noida','gurgaon', 'chennai', 'mumbai')),  0) AS other
+    FROM mtr_orders.mtr_instamrt_orders_mar2025_mar2026 
+    WHERE order_Date BETWEEN '2024-01-01' and '2026-02-28' -- and lower(gc_city) <> 'others'
+    GROUP BY order_date, bgr
+  )
+  ,unpivoted AS (
+    SELECT bgr, order_date AS "Date", 'Bangalore' AS "Geo",  bangalore AS metric FROM base
+    UNION ALL SELECT bgr, order_date, 'Hyderabad',  hyderabad FROM base
+    UNION ALL SELECT bgr, order_date, 'Delhi',  delhi FROM base
+    UNION ALL SELECT bgr, order_date, 'Chennai',  chennai FROM base
+    UNION ALL SELECT bgr, order_date, 'Mumbai',  mumbai FROM base
+    UNION ALL SELECT bgr, order_date, 'Pune',  pune FROM base
+    UNION ALL SELECT bgr, order_date, 'Kolkata',  kolkata FROM base
+    UNION ALL SELECT bgr, order_date, 'Other',  other FROM base
+  ),
+  categorized AS (
+    SELECT 
+      "Date",
+      "Geo",
+      CASE 
+            WHEN LOWER(bgr) ILIKE '%sambar powder%' 
+              OR LOWER(bgr) ILIKE '%veg masala%' 
+              OR LOWER(bgr) ILIKE '%rasaam powder%' 
+              OR LOWER(bgr) ILIKE '%rasam powder%' 
+              OR LOWER(bgr) ILIKE '%chutney powder%' 
+              OR LOWER(bgr) = 'masalas'
+            THEN 'veg_masala'
+
+            WHEN LOWER(bgr) ILIKE '%batter%' 
+            THEN 'batter'
+
+            WHEN LOWER(bgr) ILIKE '%red chilli powder%' 
+              OR LOWER(bgr) ILIKE '%hing%' 
+              OR LOWER(bgr) ILIKE '%kasmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%kashmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%coriander%' 
+              OR LOWER(bgr) ILIKE '%turmeric%' 
+              OR LOWER(bgr) ILIKE '%jeera%' 
+              OR LOWER(bgr) ILIKE '%spices%'
+              OR LOWER(bgr) ILIKE '%garam masala%'
+            THEN 'spices'
+
+            WHEN LOWER(bgr) ILIKE '%sweets%' 
+              AND LOWER(bgr) NOT ILIKE '%sweet mixes%' 
+            THEN 'sweets'
+
+            WHEN LOWER(bgr) ILIKE '%sweet mixes%' 
+            THEN 'sweet_mix'
+
+            WHEN  
+              LOWER(bgr) ILIKE '%idli mix%' 
+              OR LOWER(bgr) ILIKE '%puliyogare%' 
+              OR LOWER(bgr) ILIKE '%instant food mix%' 
+              OR LOWER(bgr) ILIKE '%dosa mix%' 
+              OR LOWER(bgr) ILIKE '%dhokla%' 
+              OR LOWER(bgr) ILIKE '%breakfast_mixes%' 
+            THEN 'breakfast'
+
+            WHEN LOWER(bgr) ILIKE '%vermicelli%'  THEN 'vermicelli'
+
+            WHEN LOWER(bgr) ILIKE '%3 minute%' 
+            		OR LOWER(bgr) ILIKE '%3%' 
+            		OR LOWER(bgr) ILIKE '%minute range%' 
+            THEN '3minbreakfast'
+
+            WHEN LOWER(bgr) ILIKE '%drink mix%' then 'health_drink_mix'
+
+            ELSE 'other'
+        END AS bgr_map,
+      metric
+    FROM unpivoted
+  )
+  SELECT 
+    "Date",
+    "Geo",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'veg_masala' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_VEG_MASALA",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_BATTER",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_SPICES",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweets' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_SWEETS",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweet_mix' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_SWEET_MIX",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) IN ('sweet_mix','sweets') THEN metric ELSE 0 END), 0) AS "GRP19A_INSTAMART_Y_SWEET_MIX+SWEETS",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'breakfast' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_BREAKFAST",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = '3minbreakfast' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_3_MIN_BREAKFAST",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'health_drink_mix' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_HEALTH_DRINK_MIX",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'other' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_OTHER",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'vermicelli' THEN metric ELSE 0 END), 0) AS "GRP19_INSTAMART_Y_VERMICELLI",
+   COALESCE(SUM(metric), 0) AS "GRP_INSTAMART_Y_ALL"
+  FROM categorized
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
+);
+
+DROP TABLE IF EXISTS public.DS18_zepto_orders_day;
+create table public.DS18_zepto_orders_day as (
+  WITH base AS (
+    SELECT 
+      order_date,
+      bgr,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('bangalore','bengaluru')), 0) AS bangalore,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('hyderabad')), 0) AS hyderabad,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('delhi-ncr','delhi','gurugram','noida')), 0) AS delhi,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('chennai')), 0) AS chennai,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('mumbai')), 0) AS mumbai,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('pune')), 0) AS pune,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) IN ('kolkata')), 0) AS kolkata,
+      COALESCE(SUM(reported_offtake_qty) FILTER (WHERE lower(gc_city) NOT IN ('bangalore', 'bengaluru', 'hyderabad', 'kolkata', 'pune', 'delhi-ncr', 'delhi', 'gurugram', 'noida','gurgaon', 'chennai', 'mumbai')),  0) AS other
+    FROM mtr_orders.mtr_zepto_orders_mar2025_mar2026 
+    WHERE order_Date BETWEEN '2024-01-01' and '2026-02-28' -- and lower(gc_city) <> 'others'
+    GROUP BY order_date, bgr
+  )
+  ,unpivoted AS (
+    SELECT bgr, order_date AS "Date", 'Bangalore' AS "Geo",  bangalore AS metric FROM base
+    UNION ALL SELECT bgr, order_date, 'Hyderabad',  hyderabad FROM base
+    UNION ALL SELECT bgr, order_date, 'Delhi',  delhi FROM base
+    UNION ALL SELECT bgr, order_date, 'Chennai',  chennai FROM base
+    UNION ALL SELECT bgr, order_date, 'Mumbai',  mumbai FROM base
+    UNION ALL SELECT bgr, order_date, 'Pune',  pune FROM base
+    UNION ALL SELECT bgr, order_date, 'Kolkata',  kolkata FROM base
+    UNION ALL SELECT bgr, order_date, 'Other',  other FROM base
+  ),
+  categorized AS (
+    SELECT 
+      "Date",
+      "Geo",
+      CASE 
+            WHEN LOWER(bgr) ILIKE '%sambar powder%' 
+              OR LOWER(bgr) ILIKE '%veg masala%' 
+              OR LOWER(bgr) ILIKE '%rasaam powder%' 
+              OR LOWER(bgr) ILIKE '%rasam powder%' 
+              OR LOWER(bgr) ILIKE '%chutney powder%' 
+              OR LOWER(bgr) = 'masalas'
+            THEN 'veg_masala'
+
+            WHEN LOWER(bgr) ILIKE '%batter%' 
+            THEN 'batter'
+
+            WHEN LOWER(bgr) ILIKE '%red chilli powder%' 
+              OR LOWER(bgr) ILIKE '%hing%' 
+              OR LOWER(bgr) ILIKE '%kasmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%kashmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%coriander%' 
+              OR LOWER(bgr) ILIKE '%turmeric%' 
+              OR LOWER(bgr) ILIKE '%jeera%' 
+              OR LOWER(bgr) ILIKE '%spices%'
+              OR LOWER(bgr) ILIKE '%garam masala%'
+            THEN 'spices'
+
+            WHEN LOWER(bgr) ILIKE '%sweets%' 
+              AND LOWER(bgr) NOT ILIKE '%sweet mixes%' 
+            THEN 'sweets'
+
+            WHEN LOWER(bgr) ILIKE '%sweet mixes%' 
+            THEN 'sweet_mix'
+
+            WHEN  
+              LOWER(bgr) ILIKE '%idli mix%' 
+              OR LOWER(bgr) ILIKE '%puliyogare%' 
+              OR LOWER(bgr) ILIKE '%instant food mix%' 
+              OR LOWER(bgr) ILIKE '%dosa mix%' 
+              OR LOWER(bgr) ILIKE '%dhokla%' 
+              OR LOWER(bgr) ILIKE '%breakfast_mixes%' 
+            THEN 'breakfast'
+
+            WHEN LOWER(bgr) ILIKE '%vermicelli%'  THEN 'vermicelli'
+
+            WHEN LOWER(bgr) ILIKE '%3 minute%' 
+            		OR LOWER(bgr) ILIKE '%3%' 
+            		OR LOWER(bgr) ILIKE '%minute range%' 
+            THEN '3minbreakfast'
+
+            WHEN LOWER(bgr) ILIKE '%drink mix%' then 'health_drink_mix'
+
+            ELSE 'other'
+        END AS bgr_map,
+      metric
+    FROM unpivoted
+  )
+  SELECT 
+    "Date",
+    "Geo",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'veg_masala' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_VEG_MASALA",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_BATTER",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_SPICES",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweets' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_SWEETS",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweet_mix' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_SWEET_MIX",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) IN ('sweet_mix','sweets') THEN metric ELSE 0 END), 0) AS "GRP20A_ZEPTO_Y_SWEET_MIX+SWEETS",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'breakfast' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_BREAKFAST",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = '3minbreakfast' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_3_MIN_BREAKFAST",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'health_drink_mix' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_HEALTH_DRINK_MIX",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'other' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_OTHER",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'vermicelli' THEN metric ELSE 0 END), 0) AS "GRP20_ZEPTO_Y_VERMICELLI",
+   COALESCE(SUM(metric), 0) AS "GRP_ZEPTO_Y_ALL"
+  FROM categorized
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
+);
+
+DROP TABLE IF EXISTS public.DS12_AMAZON_orders_day;
+create table public.DS12_AMAZON_orders_day as (
+  WITH base AS (
+        select order_date, category as bgr, sum(units_ordered) as qty
+        from mtr_orders.mtr_amazon_orders_daywise_jan2025_oct2025
+        where order_date between '2025-01-01' and '2025-10-31'
+        group by order_date,category
+    ),
+  categorized AS (
+    SELECT 
+      order_Date as "Date",
+      CASE 
+            WHEN LOWER(bgr) ILIKE '%sambar powder%' 
+              OR LOWER(bgr) ILIKE '%veg masala%' 
+              OR LOWER(bgr) ILIKE '%rasaam powder%' 
+              OR LOWER(bgr) ILIKE '%rasam powder%' 
+              OR LOWER(bgr) ILIKE '%chutney powder%' 
+              OR LOWER(bgr) = 'masalas'
+            THEN 'veg_masala'
+
+            WHEN LOWER(bgr) ILIKE '%batter%' 
+            THEN 'batter'
+
+            WHEN LOWER(bgr) ILIKE '%red chilli powder%' 
+              OR LOWER(bgr) ILIKE '%hing%' 
+              OR LOWER(bgr) ILIKE '%kasmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%kashmiri chilli%' 
+              OR LOWER(bgr) ILIKE '%coriander%' 
+              OR LOWER(bgr) ILIKE '%turmeric%' 
+              OR LOWER(bgr) ILIKE '%jeera%' 
+              OR LOWER(bgr) ILIKE '%spices%'
+              OR LOWER(bgr) ILIKE '%garam masala%'
+            THEN 'spices'
+
+            WHEN LOWER(bgr) ILIKE '%sweets%' 
+              AND LOWER(bgr) NOT ILIKE '%sweet mixes%' 
+            THEN 'sweets'
+
+            WHEN LOWER(bgr) ILIKE '%sweet mixes%' 
+            THEN 'sweet_mix'
+
+            WHEN  
+              LOWER(bgr) ILIKE '%idli mix%' 
+              OR LOWER(bgr) ILIKE '%puliyogare%' 
+              OR LOWER(bgr) ILIKE '%instant food mix%' 
+              OR LOWER(bgr) ILIKE '%dosa mix%' 
+              OR LOWER(bgr) ILIKE '%dhokla%' 
+              OR LOWER(bgr) ILIKE '%breakfast_mixes%' 
+            THEN 'breakfast'
+
+            WHEN LOWER(bgr) ILIKE '%vermicelli%'  THEN 'vermicelli'
+
+            WHEN LOWER(bgr) ILIKE '%3 minute%' 
+            		OR LOWER(bgr) ILIKE '%3%' 
+            		OR LOWER(bgr) ILIKE '%minute range%' 
+            THEN '3minbreakfast'
+
+            WHEN LOWER(bgr) ILIKE '%drink mix%' then 'health_drink_mix'
+
+            ELSE 'other'
+        END AS bgr_map,
+      qty as metric
+    FROM base
+    WHERE order_Date BETWEEN '2024-01-01' and '2026-02-28' 
+  )
+  SELECT 
+    "Date",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'veg_masala' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_VEG_MASALA_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_BATTER_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_SPICES_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweets' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_SWEETS_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'sweet_mix' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_SWEET_MIX_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) IN ('sweet_mix','sweets') THEN metric ELSE 0 END), 0) AS "GRP14A_AMAZON_Y_SWEET_MIX+SWEETS_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'breakfast' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_BREAKFAST_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = '3minbreakfast' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_3_MIN_BREAKFAST_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'health_drink_mix' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_HEALTH_DRINK_MIX_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'other' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_OTHER_NOGEO",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'vermicelli' THEN metric ELSE 0 END), 0) AS "GRP14_AMAZON_Y_VERMICELLI_NOGEO",
+   COALESCE(SUM(metric), 0) AS "GRP_AMAZON_Y_ALL_NOGEO"
+  FROM categorized
+  GROUP BY "Date"
+  ORDER BY "Date"
+);
+
+DROP TABLE IF EXISTS public.DS1_tv_spends_day;
+create table public.DS1_tv_spends_day as (
+  WITH base AS (
+    SELECT 
+      campaign_date,
+      category as bgr,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'kar'), 0) AS bangalore,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'ap/tel'), 0) AS hyderabad,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'tn'), 0) AS chennai,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'none'), 0) AS pune,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'none'), 0) AS mumbai,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'none'), 0) AS kolkata,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'none'), 0) AS delhi,
+      COALESCE(SUM(net_cost) FILTER (WHERE lower(market) = 'none'), 0) AS other
+    FROM mtr_other_Ads.mtr_tv_spends_impressions_2024_feb2026 
+    WHERE campaign_Date BETWEEN '2024-01-01' and '2026-02-28'
+    GROUP BY campaign_date, bgr
+  )
+  ,unpivoted AS (
+    SELECT bgr, campaign_Date AS "Date", 'Bangalore' AS "Geo",  bangalore AS metric FROM base
+    UNION ALL SELECT bgr, campaign_Date, 'Hyderabad',  hyderabad FROM base
+    UNION ALL SELECT bgr, campaign_Date, 'Chennai',  chennai FROM base
+    UNION ALL SELECT bgr, campaign_Date, 'Pune',  pune FROM base
+    UNION ALL SELECT bgr, campaign_Date, 'Mumbai',  mumbai FROM base
+    UNION ALL SELECT bgr, campaign_Date, 'Kolkata',  kolkata FROM base
+    UNION ALL SELECT bgr, campaign_Date, 'Delhi',  delhi FROM base
+    UNION ALL SELECT bgr, campaign_Date, 'Other',  other FROM base
+  ),
+  categorized AS (
+    SELECT 
+      "Date",
+      "Geo",
+      CASE 
+            WHEN LOWER(bgr) ILIKE '%sambar powder%' 
+              OR LOWER(bgr) ILIKE '%veg masala%' 
+              OR LOWER(bgr) ILIKE '%veg_masalas%' 
+              OR LOWER(bgr) ILIKE '%rasaam powder%' 
+              OR LOWER(bgr) ILIKE '%rasam powder%' 
+              OR LOWER(bgr) ILIKE '%chutney powder%' 
+              OR LOWER(bgr) = 'masalas'
+            THEN 'veg_masala'
+
+            WHEN LOWER(bgr) ILIKE '%sweets%' 
+              AND LOWER(bgr) NOT ILIKE '%sweet mixes%' 
+            THEN 'sweets'
+
+            WHEN LOWER(bgr) ILIKE '%sweet mixes%'  
+            OR LOWER(bgr) IN ('sweets +sweet mixes' , 'sweets + sweet mixes')
+            THEN 'sweet_mix'
+
+            ELSE 'other'
+        END AS bgr_map,
+      metric
+    FROM unpivoted
+  )
+  SELECT 
+    "Date",
+    "Geo",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) = 'veg_masala' THEN metric ELSE 0 END), 0) AS "GRP1_TV_SPENDS_MD_VEG_MASALA",
+   COALESCE(SUM(CASE WHEN lower(bgr_map) IN ('sweet_mix','sweets') THEN metric ELSE 0 END), 0) AS "GRP1_TV_SPENDS_MD_SWEET_MIX+SWEETS",
+   COALESCE(SUM(metric), 0) AS "GRP_TV_SPENDS_MD_ALL"
+  FROM categorized
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
+);
+
+DROP TABLE IF EXISTS public.DS6_fb_Ads_day;
+create table public.DS6_fb_Ads_day as (
+  with base as (
+    select 
+    campaign_date,
+    objective,
+    campaign_name,
+    region,
+    COALESCE(SUM(spend) FILTER (WHERE region = 'Karnataka'), 0) as Bangalore,
+    COALESCE(SUM(spend) FILTER (WHERE region ='Delhi'), 0) as Delhi,
+    COALESCE(SUM(spend) FILTER (WHERE region = 'Maharashtra') * 0.8, 0) as Mumbai,
+    COALESCE(SUM(spend) FILTER (WHERE region = 'Maharashtra') * 0.2, 0) as Pune,
+    COALESCE(SUM(spend) FILTER (WHERE region in('Andhra Pradesh','Telangana')), 0) as Hyderabad,
+    COALESCE(SUM(spend) FILTER (WHERE region ='Tamil Nadu'), 0) as Chennai,
+    COALESCE(SUM(spend) FILTER (WHERE region ='West Bengal'), 0) as Kolkata,
+    COALESCE(SUM(spend) FILTER (WHERE region IN ('Uttarakhand', 'Jharkhand', 'Rajasthan', 'Gujarat', 'Himachal Pradesh', 'Kerala', 'Assam', 
+    'Madhya Pradesh','Tripura','Sikkim','Chhattisgarh','Jammu and Kashmir','Goa','Odisha','Meghalaya','Arunachal Pradesh','Punjab region','Bihar',
+    'Punjab','Puducherry','Nagaland','Mizoram','Haryana','Chandigarh','Uttar Pradesh','Manipur')), 0) AS Other
+    from mtr_fb_ads.mtr_fb_ads_2024_mar2026 mfam 
+    WHERE campaign_Date BETWEEN '2024-01-01' and '2026-02-28'
+    group by campaign_date,objective,campaign_name,region
+  ),
+  pivot as (
+    SELECT objective,campaign_name,campaign_date AS "Date", 'Bangalore' AS "Geo",Bangalore AS metric FROM base
+      UNION ALL SELECT objective,campaign_name,campaign_date, 'Delhi', Delhi FROM base
+      UNION ALL SELECT objective,campaign_name,campaign_date, 'Mumbai', Mumbai FROM base
+      UNION ALL SELECT objective,campaign_name,campaign_date, 'Hyderabad', Hyderabad FROM base
+      UNION ALL SELECT objective,campaign_name,campaign_date, 'Chennai', Chennai FROM base
+      UNION ALL SELECT objective,campaign_name,campaign_date, 'Pune', Pune FROM base
+      UNION ALL SELECT objective,campaign_name,campaign_date, 'Kolkata', Kolkata FROM base
+      UNION ALL SELECT objective,campaign_name,campaign_date, 'Other', Other FROM base
+  ),
+  categorised as (
+    select
+    "Date",
+    "Geo",
+    objective,
+  	  CASE 
+
+        WHEN campaign_name ILIKE '%3 Minute%' OR campaign_name ILIKE '%Instant Food%' OR campaign_name ILIKE '%Poha%'             THEN '3_minute_breakfast'
+
+        WHEN campaign_name ilike '%Parota%' or campaign_name ilike '%Sambar Paste%'                                               THEN 'fresh' 
+
+        WHEN campaign_name ILIKE '%Sweets%' OR campaign_name ILIKE '%Sweet%' OR campaign_name ILIKE '%Mysore-Pak%' 
+          OR campaign_name ILIKE '%GULAB_JAMUN%'OR campaign_name ILIKE '%GulabJamun%' or campaign_name ILIKE '%Sweet Mixes%'
+          OR campaign_name ILIKE '%Indian Sweets%' OR campaign_name ILIKE '%GJ%'                                                    THEN 'sweet_sweets_mix'
+
+        WHEN campaign_name ILIKE '%Batter%' or campaign_name ILIKE '%MINUTEFRESH%'  or campaign_name ILIKE '%Dosabatter%'  
+          OR campaign_name ILIKE '%Red-Rice%'                                                                                       THEN 'batter'
+
+        WHEN campaign_name ILIKE '%Idli%' OR campaign_name ILIKE '%Dosa%' OR campaign_name ILIKE '%BFM%' 
+          OR campaign_name ILIKE '%Breakfastmixes%' OR campaign_name ILIKE '%Upma%' OR campaign_name ILIKE '%Dhokla%'               THEN 'breakfast_mixes'
+
+        WHEN campaign_name ILIKE '%Turmeric%' OR campaign_name ILIKE '%Jeera%' OR campaign_name ILIKE '%Red Chilli%' 
+          OR campaign_name ILIKE '%Pepper%' OR campaign_name ILIKE '%Hing%' OR campaign_name ILIKE '%Garam Masala%' 
+          OR campaign_name ILIKE '%Prakriti%'                                                                                       THEN 'spices'
+
+        WHEN campaign_name ILIKE '%Sambar%' OR campaign_name ILIKE '%Rasam%' OR campaign_name ILIKE '%Chutney%' 
+          OR campaign_name ILIKE '%Asian%' OR campaign_name ILIKE '%Masala%' 
+          OR campaign_name ILIKE '%Puliyogare%'OR campaign_name ILIKE '%PULIOGARE%'
+          OR campaign_name ILIKE '%PULIYOGRE%' OR campaign_name ILIKE '%Bisibelebath%'                                              THEN 'veg_masalas'
+
+
+         WHEN campaign_name ILIKE '%blinkit%'                                                                                       THEN 'blinkit'
+           --     other
+         when campaign_name ilike '%Karuda-Swada%' or campaign_name ilike '%Karunada-Swada%' 
+          OR campaign_name ilike '%Lunchbox%'  or campaign_name ilike '%MINUTE FRESH %' or campaign_name ilike '%Minute-Range%' 
+          OR campaign_name ILIKE '%Zepto%' or campaign_name ILIKE '%Swiggy%'or campaign_name ILIKE '%MINUTE FRESH%' 
+          OR campaign_name ILIKE '%MinuteFresh%'                                                                                    THEN 'other'
+
+         WHEN campaign_name ILIKE '%INFLUENCER%'                                                                                    THEN 'influencer'
+
+         WHEN campaign_name ILIKE '%Engagement%' or campaign_name ILIKE '%Reach%' or campaign_name ILIKE '%Traffic%'
+          OR campaign_name ILIKE '%Sale%'                                                                                            THEN 'horizontal'
+
+      end as product_cat, 
+      metric
+      from pivot
+  )
+  select 
+    "Date",
+    "Geo",
+
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'sweet_sweets_mix' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_PRDT_SWEET+SWEET_MIXES",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'horizontal' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_HORIZONTAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'breakfast_mixes' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_PRDT_BFM",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'influencer' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_INFLUENCER",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_PRDT_BATTER",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'blinkit' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_BLINKIT_CAMPAIGN",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'other' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_PRDT_OTHER",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'fresh' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_FRESH",
+    COALESCE(SUM(CASE WHEN lower(product_cat) = '3_minute_breakfast' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_PRDT_3MIN",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'veg_masalas' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_PRDT_VEG_MASALAS",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP7_META_MD_SPENDS_PRDT_SPICES",
+
+    COALESCE(SUM(CASE WHEN objective= 'Engagement' THEN metric ELSE 0 END), 0) AS "GRP8_META_MD_SPENDS_OBJ_ENGAGEMENT",
+  	COALESCE(SUM(CASE WHEN objective = 'Traffic' THEN metric ELSE 0 END), 0) AS "GRP8_META_MD_SPENDS_OBJ_TRAFFIC",
+  	COALESCE(SUM(CASE WHEN objective = 'Sales' THEN metric ELSE 0 END), 0) AS "GRP8_META_MD_SPENDS_OBJ_SALES",
+  	COALESCE(SUM(CASE WHEN objective = 'Awareness' THEN metric ELSE 0 END), 0) AS "GRP8_META_MD_SPENDS_AWARENESS",
+  
+  	COALESCE(SUM(metric), 0) AS "META_MD_SPENDS_ALL" 
+
+  FROM categorised
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
+);
+
+DROP TABLE IF EXISTS public.DS2_google_ads_day;
+create table public.DS2_google_ads_day as (
+  with base as (
+    select 
+      campaign_date,
+      campaign_type,
+      campaign_name,
+      region,
+      COALESCE(SUM(spends) FILTER (WHERE city = 'Bengaluru'), 0) AS Bangalore,
+      COALESCE(SUM(spends) FILTER (WHERE city IN ('Delhi','New Delhi')), 0) AS Delhi,
+      COALESCE(SUM(spends) FILTER (where city ='Mumbai'), 0) AS Mumbai,
+      COALESCE(SUM(spends) FILTER (WHERE city  = 'Hyderabad' or region = 'Andhra Pradesh'), 0) AS Hyderabad,
+      COALESCE(SUM(spends) FILTER (WHERE city ='Chennai'), 0) as Chennai,
+      COALESCE(SUM(spends) FILTER (WHERE city ='Pune'), 0) AS Pune,
+      COALESCE(SUM(spends) FILTER (WHERE city ='Kolkata'), 0) AS Kolkata,
+      COALESCE(SUM(spends) FILTER (WHERE city NOT IN ('Bengaluru','Delhi','New Delhi', 'Mumbai','Hyderabad','Chennai','Pune','Kolkata') AND region != 'Andhra Pradesh'), 0) AS Other
+    from mtr_gads.mtr_gads_city_2024_mar2026  
+    WHERE campaign_Date BETWEEN '2024-01-01' and '2026-02-28'
+    group by campaign_date,campaign_type,campaign_name,region
+  ),
+  pivot as (
+    SELECT campaign_type,campaign_name,campaign_date AS "Date", 'Bangalore' AS "Geo",Bangalore AS metric FROM base
+      UNION ALL SELECT campaign_type,campaign_name,campaign_date, 'Delhi', Delhi FROM base
+      UNION ALL SELECT campaign_type,campaign_name,campaign_date, 'Mumbai', Mumbai FROM base
+      UNION ALL SELECT campaign_type,campaign_name,campaign_date, 'Hyderabad', Hyderabad FROM base
+      UNION ALL SELECT campaign_type,campaign_name,campaign_date, 'Chennai', Chennai FROM base
+      UNION ALL SELECT campaign_type,campaign_name,campaign_date, 'Pune', Pune FROM base
+      UNION ALL SELECT campaign_type,campaign_name,campaign_date, 'Kolkata', Kolkata FROM base
+      UNION ALL SELECT campaign_type,campaign_name,campaign_date, 'Other', Other FROM base
+  ),
+  categorised as (
+    select
+      "Date",
+      "Geo",
+      campaign_type,
+  	  CASE 
+
+        WHEN campaign_name ILIKE '%3 Minute%' OR campaign_name ILIKE '%Instant Food%' OR campaign_name ILIKE '%3Min_Poha%' 
+          OR campaign_name ILIKE '%3Min_Upma%' OR campaign_name ILIKE '%3Min%' OR campaign_name ILIKE '%poha 3 min%' 
+          OR campaign_name ILIKE '%Poha%' OR campaign_name ILIKE '%3 Min%' OR campaign_name ILIKE '%Minute%'
+          OR campaign_name ILIKE '%3_Min_Upma%'                                                                                              THEN '3_minute_breakfast'
+
+        WHEN campaign_name ILIKE '%Sweets%' OR campaign_name ILIKE '%Sweet%' OR campaign_name ILIKE '%Mysore-Pak%' 
+          OR campaign_name ILIKE '%GULAB_JAMUN%'OR campaign_name ILIKE '%GulabJamun%' or campaign_name ILIKE '%Sweet Mixes%' 
+          OR campaign_name ILIKE '%Indian Sweets%'   OR campaign_name ILIKE '%GJ%' OR campaign_name ILIKE '%Coconut Barfi%'
+          OR campaign_name ILIKE '%mysore pak%'  OR campaign_name ILIKE '%halwa%' OR campaign_name ILIKE '%Gulam Jamun%'
+          OR campaign_name ILIKE '%barfi%' OR campaign_name ILIKE '%besan laddo%'  OR campaign_name ILIKE '%Payasam%'                        THEN 'sweet_sweets_mix'
+
+        WHEN campaign_name ILIKE '%Batter%'  or campaign_name ILIKE '%Dosabatter%' or campaign_name ILIKE '%Red Rice%' 
+        or campaign_name ILIKE '%Red_Rice%'                                                                                                  THEN 'batter'
+
+        WHEN campaign_name ILIKE '%Idli%' OR campaign_name ILIKE '%Dosa%'  OR campaign_name ILIKE '%BFM%' 
+          OR campaign_name ILIKE '%Breakfastmixes%' OR campaign_name ILIKE '%Breakfast%' OR campaign_name ILIKE '%Upma Mix%' 
+          OR campaign_name ILIKE '%Poha Mix%'  OR campaign_name ILIKE '%Upma%'  OR campaign_name ILIKE '%Uttapam%'   
+          OR campaign_name ILIKE '%Vada%' OR campaign_name ILIKE '%Dhokla%'                                                                  THEN 'breakfast_mixes'
+
+        WHEN campaign_name ilike '%Parota%' or campaign_name ilike '%Sambar Paste%'  or campaign_name ilike '%Parathas%' 
+          or campaign_name ilike '%ROTI%'                                                                                                    THEN 'fresh' 
+
+        WHEN campaign_name ILIKE '%Sambar%' OR campaign_name ILIKE '%Rasam%' OR campaign_name ILIKE '%Chutney%' 
+          OR campaign_name ILIKE '%Asian%' OR campaign_name ILIKE '%Masala%' OR campaign_name ILIKE '%Puliyogare%'
+          OR campaign_name ILIKE '%PULIOGARE%' OR campaign_name ILIKE '%PULIYOGRE%'  OR campaign_name ILIKE '%Sambhar%' 
+          OR campaign_name ILIKE '%Tomato Rice%' OR campaign_name ILIKE '%Bisibelebath%'                                                     THEN 'veg_masalas'
+
+        WHEN campaign_name ilike '%YouTube%'                                                                                                 THEN 'youtube'
+        
+        else 'other'
+
+      end as product_cat, 
+      metric
+      from pivot
+  )
+  select 
+    "Date",
+    "Geo",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'veg_masalas' THEN metric ELSE 0 END), 0) AS "GRP2_GOOGLE_MD_SPENDS_PRDT_VEG_MASALAS",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'sweet_sweets_mix' THEN metric ELSE 0 END), 0) AS "GRP2_GOOGLE_MD_SPENDS_PRDT_SWEET+SWEET_MIXES",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP2_GOOGLE_MD_SPENDS_PRDT_BATTER",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'fresh' THEN metric ELSE 0 END), 0) AS "GRP2_GOOGLE_MD_SPENDS_PRDT_FRESH",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'other' THEN metric ELSE 0 END), 0) AS "GRP2_GOOGLE_MD_SPENDS_PRDT_OTHER",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'breakfast_mixes' THEN metric ELSE 0 END), 0) AS "GRP2_GOOGLE_MD_SPENDS_PRDT_BFM",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'youtube' THEN metric ELSE 0 END), 0) AS "GRP2_GOOGLE_MD_SPENDS_YOUTUBE",
+  
+    COALESCE(SUM(CASE WHEN campaign_type= 'Video' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_SPENDS_VIDEO",
+  	COALESCE(SUM(CASE WHEN campaign_type = 'Display' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_SPENDS_DISPLAY",
+
+  	COALESCE(SUM(metric), 0) AS "GOOGLE_MD_SPENDS_ALL" 
+  
+  FROM categorised
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
+);
+
+DROP TABLE IF EXISTS public.DS9_Bigbasket_ads_day;
+create table public.DS9_Bigbasket_ads_day as (
+  with base as (
+    select campaign_date as "Date",
+    CASE 
+
+        WHEN campaign_name ILIKE '%3 Minute%' OR campaign_name ILIKE '%Instant Food%' OR campaign_name ILIKE '%3Min_Poha%' 
+          OR campaign_name ILIKE '%3Min_Upma%' OR campaign_name ILIKE '%3Min%' OR campaign_name ILIKE '%poha 3 min%' 
+          OR campaign_name ILIKE '%Poha%' OR campaign_name ILIKE '%3 Min%' OR campaign_name ILIKE '%Minute%'
+          OR campaign_name ILIKE '%3_Min_Upma%'                                                                                              THEN '3_minute_breakfast'
+
+
+        WHEN campaign_name ILIKE '%Sweets%' OR campaign_name ILIKE '%Sweet%' OR campaign_name ILIKE '%Mysore-Pak%' 
+          OR campaign_name ILIKE '%GULAB_JAMUN%'OR campaign_name ILIKE '%GulabJamun%' or campaign_name ILIKE '%Sweet Mixes%' 
+          OR campaign_name ILIKE '%Indian Sweets%'   OR campaign_name ILIKE '%GJ%' OR campaign_name ILIKE '%Coconut Barfi%'
+          OR campaign_name ILIKE '%mysore pak%'  OR campaign_name ILIKE '%halwa%' OR campaign_name ILIKE '%Gulam Jamun%'
+          OR campaign_name ILIKE '%barfi%' OR campaign_name ILIKE '%besan laddo%'  OR campaign_name ILIKE '%Payasam%'                        THEN 'sweet_sweets_mix'
+
+
+        WHEN campaign_name ILIKE '%Idli%' OR campaign_name ILIKE '%Dosa%'  OR campaign_name ILIKE '%BFM%' 
+          OR campaign_name ILIKE '%Breakfastmixes%' OR campaign_name ILIKE '%Breakfast%' OR campaign_name ILIKE '%Upma Mix%' 
+          OR campaign_name ILIKE '%Poha Mix%'  OR campaign_name ILIKE '%Upma%'  OR campaign_name ILIKE '%Uttapam%'   
+          OR campaign_name ILIKE '%Vada%' OR campaign_name ILIKE '%Dhokla%'                                                                  THEN 'breakfast_mixes'
+
+        -- 5. Spices
+        WHEN campaign_name ILIKE '%Turmeric%' OR campaign_name ILIKE '%Jeera%' OR campaign_name ILIKE '%Red Chilli%' 
+          OR campaign_name ILIKE '%Pepper%' OR campaign_name ILIKE '%Hing%' OR campaign_name ILIKE '%Garam Masala%'
+          OR campaign_name ILIKE '%Prakriti%'OR campaign_name ILIKE '%Coriander%' or campaign_name ILIKE '%Tumeric%'
+          OR campaign_name ILIKE '%Chilli%' OR campaign_name ILIKE '%spices%'                                                                THEN 'spices'
+
+
+        WHEN campaign_name ILIKE '%Sambar%' OR campaign_name ILIKE '%Rasam%' OR campaign_name ILIKE '%Chutney%' 
+          OR campaign_name ILIKE '%Asian%' OR campaign_name ILIKE '%Masala%' OR campaign_name ILIKE '%Puliyogare%'
+          OR campaign_name ILIKE '%PULIOGARE%' OR campaign_name ILIKE '%PULIYOGRE%'  OR campaign_name ILIKE '%Sambhar%' 
+          OR campaign_name ILIKE '%Tomato Rice%' OR campaign_name ILIKE '%Bisibelebath%'                                                     THEN 'veg_masalas'
+
+        
+        else 'other'
+
+      end as product_cat, 
+      spend as metric
+      from mtr_other_ads.mtr_bigbasket_ads_10apr2025_mar2026
+      WHERE campaign_Date BETWEEN '2024-01-01' and '2026-02-28'
+  )
+  select 
+    "Date",
+
+   	COALESCE(SUM(CASE WHEN lower(product_cat) = 'other' THEN metric ELSE 0 END), 0) AS "GRP11_BIGBASKET_MD_SPENDS_PRDT_OTHER_NOGEO",
+   	COALESCE(SUM(CASE WHEN lower(product_cat) = 'breakfast_mixes' THEN metric ELSE 0 END), 0) AS "GRP11_BIGBASKET_MD_SPENDS_PRDT_BFM_NOGEO",
+   	COALESCE(SUM(CASE WHEN lower(product_cat) = 'veg_masalas' THEN metric ELSE 0 END), 0) AS "GRP11_BIGBASKET_MD_SPENDS_PRDT_VEG_MASALAS_NOGEO",
+   	COALESCE(SUM(CASE WHEN lower(product_cat) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP11_BIGBASKET_MD_SPENDS_PRDT_SPICES_NOGEO",
+    COALESCE(SUM(CASE WHEN lower(product_cat) = '3_minute_breakfast' THEN metric ELSE 0 END), 0) AS "GRP11_BIGBASKET_MD_SPENDS_PRDT_3MIN_NOGEO",
+
+   	COALESCE(SUM(metric), 0) AS "BIGBASKET_MD_SPENDS_ALL_NOGEO" 
+
+  FROM base
+  GROUP BY "Date"
+  ORDER BY "Date"
+);
+
+
+DROP TABLE IF EXISTS public.ds10_blinkit_pd_recommendation_day;
+create table public.ds10_blinkit_pd_recommendation_day as (
+  with base as (
+    select campaign_date as "Date",
+    CASE 
+
+        WHEN campaign_name ILIKE '%3 Minute%' OR campaign_name ILIKE '%Instant Food%' OR campaign_name ILIKE '%3Min_Poha%' 
+          OR campaign_name ILIKE '%3Min_Upma%' OR campaign_name ILIKE '%3Min%' OR campaign_name ILIKE '%poha 3 min%' 
+          OR campaign_name ILIKE '%Poha%' OR campaign_name ILIKE '%3 Min%' OR campaign_name ILIKE '%Minute%'
+          OR campaign_name ILIKE '%3_Min_Upma%'                                                                                              THEN '3_minute_breakfast'
+
+
+        WHEN campaign_name ILIKE '%Sweets%' OR campaign_name ILIKE '%Sweet%' OR campaign_name ILIKE '%Mysore-Pak%' 
+          OR campaign_name ILIKE '%GULAB_JAMUN%'OR campaign_name ILIKE '%GulabJamun%' or campaign_name ILIKE '%Sweet Mixes%' 
+          OR campaign_name ILIKE '%Indian Sweets%'   OR campaign_name ILIKE '%GJ%' OR campaign_name ILIKE '%Coconut Barfi%'
+          OR campaign_name ILIKE '%mysore pak%'  OR campaign_name ILIKE '%halwa%' OR campaign_name ILIKE '%Gulam Jamun%'
+          OR campaign_name ILIKE '%barfi%' OR campaign_name ILIKE '%besan laddo%'  OR campaign_name ILIKE '%Payasam%'                        THEN 'sweet_sweets_mix'
+
+
+        WHEN campaign_name ILIKE '%Batter%'  or campaign_name ILIKE '%Dosabatter%' or campaign_name ILIKE '%Red Rice%' 
+        or campaign_name ILIKE '%Red_Rice%'                                                                                                  THEN 'batter'
+
+        WHEN campaign_name ILIKE '%Idli%' OR campaign_name ILIKE '%Dosa%'  OR campaign_name ILIKE '%BFM%' 
+          OR campaign_name ILIKE '%Breakfastmixes%' OR campaign_name ILIKE '%Breakfast%' OR campaign_name ILIKE '%Upma Mix%' 
+          OR campaign_name ILIKE '%Poha Mix%'  OR campaign_name ILIKE '%Upma%'  OR campaign_name ILIKE '%Uttapam%'   
+          OR campaign_name ILIKE '%Vada%' OR campaign_name ILIKE '%Dhokla%'                                                                  THEN 'breakfast_mixes'
+
+        -- 5. Spices
+        WHEN campaign_name ILIKE '%Turmeric%' OR campaign_name ILIKE '%Jeera%' OR campaign_name ILIKE '%Red Chilli%' 
+          OR campaign_name ILIKE '%Pepper%' OR campaign_name ILIKE '%Hing%' OR campaign_name ILIKE '%Garam Masala%'
+          OR campaign_name ILIKE '%Prakriti%'OR campaign_name ILIKE '%Coriander%' or campaign_name ILIKE '%Tumeric%'
+          OR campaign_name ILIKE '%Chilli%' OR campaign_name ILIKE '%spices%'                                                                THEN 'spices'
+
+        WHEN campaign_name ilike '%Parota%' or campaign_name ilike '%Sambar Paste%'  or campaign_name ilike '%Parathas%' 
+          or campaign_name ilike '%ROTI%'                                                                                                    THEN 'fresh' 
+
+
+        WHEN campaign_name ILIKE '%Sambar%' OR campaign_name ILIKE '%Rasam%' OR campaign_name ILIKE '%Chutney%' 
+          OR campaign_name ILIKE '%Asian%' OR campaign_name ILIKE '%Masala%' OR campaign_name ILIKE '%Puliyogare%'
+          OR campaign_name ILIKE '%PULIOGARE%' OR campaign_name ILIKE '%PULIYOGRE%'  OR campaign_name ILIKE '%Sambhar%' 
+          OR campaign_name ILIKE '%Tomato Rice%' OR campaign_name ILIKE '%Bisibelebath%'                                                     THEN 'veg_masalas'
+
+        
+        else 'other'
+
+      end as product_cat, 
+    estimated_budget_consumed as metric
+    from mtr_other_ads.mtr_blinkit_ads_product_recommendation_7jan2025_march2026
+    WHERE campaign_Date BETWEEN '2024-01-01' and '2026-02-28'
+  )
+  select 
+    "Date",
+
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP12_BLINKITPR_MD_SPENDS_PRDT_BATTER_NOGEO",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'veg_masalas' THEN metric ELSE 0 END), 0) AS "GRP12_BLINKITPR_MD_SPENDS_PRDT_VEG_MASALAS_NOGEO",
+    COALESCE(SUM(CASE WHEN lower(product_cat)= '3_minute_breakfast' THEN metric ELSE 0 END), 0) AS "GRP12_BLINKITPR_MD_SPENDS_PRDT_3MIN_NOGEO",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP12_BLINKITPR_MD_SPENDS_PRDT_SPICES_NOGEO",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'breakfast_mixes' THEN metric ELSE 0 END), 0) AS "GRP12_BLINKITPR_MD_SPENDS_PRDT_BFM_NOGEO",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'fresh' THEN metric ELSE 0 END), 0) AS "GRP12_BLINKITPR_MD_SPENDS_PRDT_FRESH_NOGEO",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'other' THEN metric ELSE 0 END), 0) AS "GRP12_BLINKITPR_MD_SPENDS_PRDT_OTHER_NOGEO",
+
+  	COALESCE(SUM(metric), 0) AS "BLINKITPR_MD_SPENDS_ALL_NOGEO" 
+
+  FROM base
+  GROUP BY "Date"
+  ORDER BY "Date"
+);
+
+
+DROP TABLE IF EXISTS public.ds5_blinkit_pd_listing_day;
+create table public.ds5_blinkit_pd_listing_day as (
+  WITH base AS (
+    SELECT 
+      campaign_date,
+      campaign_name,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('bangalore','bengaluru')), 0) AS bangalore,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('hyderabad','andhra pradesh')), 0) + COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('hyd-chen'))*0.6, 0) AS hyderabad,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('delhi-ncr','delhi','gurugram','noida')), 0) AS delhi,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('chennai')), 0) + COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('hyd-chen'))*0.4, 0) AS chennai,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('mumbai')), 0) + COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('mum-pune'))*0.8, 0) AS mumbai,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('pune')), 0) + COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('mum-pune'))*0.2, 0) AS pune,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) IN ('kolkata')), 0) AS kolkata,
+      COALESCE(SUM(estimated_budget_consumed) FILTER (WHERE lower(region) NOT IN ('bangalore', 'bengaluru', 'hyderabad', 'kolkata', 'pune', 'delhi-ncr', 'delhi', 'gurugram', 'noida','gurgaon', 'chennai', 'mumbai','hyd-chen','mum-pune','andhra pradesh')),  0) AS other
+    FROM mtr_other_ads.mtr_blinkit_ads_product_listing_7jan2025_march2026 
+    WHERE campaign_date BETWEEN '2024-01-01' and '2026-02-28' and lower(region) <> 'unmapped'
+    GROUP BY campaign_date, campaign_name
+  )
+  ,unpivoted AS (
+    SELECT campaign_name, campaign_date AS "Date", 'Bangalore' AS "Geo",  bangalore AS metric FROM base
+    UNION ALL SELECT campaign_name, campaign_date, 'Hyderabad',  hyderabad FROM base
+    UNION ALL SELECT campaign_name, campaign_date, 'Delhi',  delhi FROM base
+    UNION ALL SELECT campaign_name, campaign_date, 'Chennai',  chennai FROM base
+    UNION ALL SELECT campaign_name, campaign_date, 'Mumbai',  mumbai FROM base
+    UNION ALL SELECT campaign_name, campaign_date, 'Pune',  pune FROM base
+    UNION ALL SELECT campaign_name, campaign_date, 'Kolkata',  kolkata FROM base
+    UNION ALL SELECT campaign_name, campaign_date, 'Other',  other FROM base
+  ),
+  categorized AS (
+    SELECT 
+      "Date",
+      "Geo",
+      CASE 
+
+        WHEN campaign_name ILIKE '%3 Minute%' OR campaign_name ILIKE '%Instant Food%' OR campaign_name ILIKE '%3Min_Poha%' 
+          OR campaign_name ILIKE '%3Min_Upma%' OR campaign_name ILIKE '%3Min%' OR campaign_name ILIKE '%poha 3 min%' 
+          OR campaign_name ILIKE '%Poha%' OR campaign_name ILIKE '%3 Min%' OR campaign_name ILIKE '%Minute%'
+          OR campaign_name ILIKE '%3_Min_Upma%'                                                                                              THEN '3_minute_breakfast'
+
+
+        WHEN campaign_name ILIKE '%Sweets%' OR campaign_name ILIKE '%Sweet%' OR campaign_name ILIKE '%Mysore-Pak%' 
+          OR campaign_name ILIKE '%GULAB_JAMUN%'OR campaign_name ILIKE '%GulabJamun%' or campaign_name ILIKE '%Sweet Mixes%' 
+          OR campaign_name ILIKE '%Indian Sweets%'   OR campaign_name ILIKE '%GJ%' OR campaign_name ILIKE '%Coconut Barfi%'
+          OR campaign_name ILIKE '%mysore pak%'  OR campaign_name ILIKE '%halwa%' OR campaign_name ILIKE '%Gulam Jamun%'
+          OR campaign_name ILIKE '%barfi%' OR campaign_name ILIKE '%besan laddo%'  OR campaign_name ILIKE '%Payasam%'                        THEN 'sweet_sweets_mix'
+
+        WHEN campaign_name ILIKE '%Badam Drink%' or campaign_name ILIKE '%Badam%'  or campaign_name ILIKE '%Badaam%'                         THEN 'health_drink_mix'
+
+        WHEN campaign_name ILIKE '%Batter%'  or campaign_name ILIKE '%Dosabatter%' or campaign_name ILIKE '%Red Rice%' 
+        or campaign_name ILIKE '%Red_Rice%'                                                                                                  THEN 'batter'
+
+        WHEN campaign_name ILIKE '%Idli%' OR campaign_name ILIKE '%Dosa%'  OR campaign_name ILIKE '%BFM%' 
+          OR campaign_name ILIKE '%Breakfastmixes%' OR campaign_name ILIKE '%Breakfast%' OR campaign_name ILIKE '%Upma Mix%' 
+          OR campaign_name ILIKE '%Poha Mix%'  OR campaign_name ILIKE '%Upma%'  OR campaign_name ILIKE '%Uttapam%'   
+          OR campaign_name ILIKE '%Vada%' OR campaign_name ILIKE '%Dhokla%'                                                                  THEN 'breakfast_mixes'
+
+        -- 5. Spices
+        WHEN campaign_name ILIKE '%Turmeric%' OR campaign_name ILIKE '%Jeera%' OR campaign_name ILIKE '%Red Chilli%' 
+          OR campaign_name ILIKE '%Pepper%' OR campaign_name ILIKE '%Hing%' OR campaign_name ILIKE '%Garam Masala%'
+          OR campaign_name ILIKE '%Prakriti%'OR campaign_name ILIKE '%Coriander%' or campaign_name ILIKE '%Tumeric%'
+          OR campaign_name ILIKE '%Chilli%' OR campaign_name ILIKE '%spices%'                                                                THEN 'spices'
+
+        WHEN campaign_name ilike '%Parota%' or campaign_name ilike '%Sambar Paste%'  or campaign_name ilike '%Parathas%' 
+          or campaign_name ilike '%ROTI%'                                                                                                    THEN 'fresh' 
+
+
+        WHEN campaign_name ILIKE '%Sambar%' OR campaign_name ILIKE '%Rasam%' OR campaign_name ILIKE '%Chutney%' 
+          OR campaign_name ILIKE '%Asian%' OR campaign_name ILIKE '%Masala%' OR campaign_name ILIKE '%Puliyogare%'
+          OR campaign_name ILIKE '%PULIOGARE%' OR campaign_name ILIKE '%PULIYOGRE%'  OR campaign_name ILIKE '%Sambhar%' 
+          OR campaign_name ILIKE '%Tomato Rice%' OR campaign_name ILIKE '%Bisibelebath%'                                                     THEN 'veg_masalas'
+
+
+        else 'other'
+
+      end as product_cat, 
+    metric
+    FROM unpivoted
+  )
+  SELECT 
+    "Date",
+    "Geo",
+
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'breakfast_mixes' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_BFM",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_BATTER",
+    COALESCE(SUM(CASE WHEN lower(product_cat) = '3_minute_breakfast' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_3MIN",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'veg_masalas' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_VEG_MASALAS",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_SPICES",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'fresh' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_FRESH",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'sweet_sweets_mix' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_SWEET+SWEET_MIXES",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'health_drink_mix' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_HEALTH_DRINK_MIX",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'other' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_OTHER",
+
+  	COALESCE(SUM(metric), 0) AS "BLINKITPL_MD_SPENDS_ALL" 
+  FROM categorized
+  GROUP BY "Date", "Geo"
+  ORDER BY "Date", "Geo"
+);
+
+DROP TABLE IF EXISTS public.ds5_blinkit_pd_listing_day_national;
+create table public.ds5_blinkit_pd_listing_day_national as (
+  with base as (
+    select campaign_date as "Date",
+    CASE 
+
+        WHEN campaign_name ILIKE '%3 Minute%' OR campaign_name ILIKE '%Instant Food%' OR campaign_name ILIKE '%3Min_Poha%' 
+          OR campaign_name ILIKE '%3Min_Upma%' OR campaign_name ILIKE '%3Min%' OR campaign_name ILIKE '%poha 3 min%' 
+          OR campaign_name ILIKE '%Poha%' OR campaign_name ILIKE '%3 Min%' OR campaign_name ILIKE '%Minute%'
+          OR campaign_name ILIKE '%3_Min_Upma%'                                                                                              THEN '3_minute_breakfast'
+
+
+        WHEN campaign_name ILIKE '%Sweets%' OR campaign_name ILIKE '%Sweet%' OR campaign_name ILIKE '%Mysore-Pak%' 
+          OR campaign_name ILIKE '%GULAB_JAMUN%'OR campaign_name ILIKE '%GulabJamun%' or campaign_name ILIKE '%Sweet Mixes%' 
+          OR campaign_name ILIKE '%Indian Sweets%'   OR campaign_name ILIKE '%GJ%' OR campaign_name ILIKE '%Coconut Barfi%'
+          OR campaign_name ILIKE '%mysore pak%'  OR campaign_name ILIKE '%halwa%' OR campaign_name ILIKE '%Gulam Jamun%'
+          OR campaign_name ILIKE '%barfi%' OR campaign_name ILIKE '%besan laddo%'  OR campaign_name ILIKE '%Payasam%'                        THEN 'sweet_sweets_mix'
+
+        WHEN campaign_name ILIKE '%Badam Drink%' or campaign_name ILIKE '%Badam%'  or campaign_name ILIKE '%Badaam%'                         THEN 'health_drink_mix'
+
+        WHEN campaign_name ILIKE '%Batter%'  or campaign_name ILIKE '%Dosabatter%' or campaign_name ILIKE '%Red Rice%' 
+        or campaign_name ILIKE '%Red_Rice%'                                                                                                  THEN 'batter'
+
+        WHEN campaign_name ILIKE '%Idli%' OR campaign_name ILIKE '%Dosa%'  OR campaign_name ILIKE '%BFM%' 
+          OR campaign_name ILIKE '%Breakfastmixes%' OR campaign_name ILIKE '%Breakfast%' OR campaign_name ILIKE '%Upma Mix%' 
+          OR campaign_name ILIKE '%Poha Mix%'  OR campaign_name ILIKE '%Upma%'  OR campaign_name ILIKE '%Uttapam%'   
+          OR campaign_name ILIKE '%Vada%' OR campaign_name ILIKE '%Dhokla%'                                                                  THEN 'breakfast_mixes'
+
+        -- 5. Spices
+        WHEN campaign_name ILIKE '%Turmeric%' OR campaign_name ILIKE '%Jeera%' OR campaign_name ILIKE '%Red Chilli%' 
+          OR campaign_name ILIKE '%Pepper%' OR campaign_name ILIKE '%Hing%' OR campaign_name ILIKE '%Garam Masala%'
+          OR campaign_name ILIKE '%Prakriti%'OR campaign_name ILIKE '%Coriander%' or campaign_name ILIKE '%Tumeric%'
+          OR campaign_name ILIKE '%Chilli%' OR campaign_name ILIKE '%spices%'                                                                THEN 'spices'
+
+        WHEN campaign_name ilike '%Parota%' or campaign_name ilike '%Sambar Paste%'  or campaign_name ilike '%Parathas%' 
+          or campaign_name ilike '%ROTI%'                                                                                                    THEN 'fresh' 
+
+
+        WHEN campaign_name ILIKE '%Sambar%' OR campaign_name ILIKE '%Rasam%' OR campaign_name ILIKE '%Chutney%' 
+          OR campaign_name ILIKE '%Asian%' OR campaign_name ILIKE '%Masala%' OR campaign_name ILIKE '%Puliyogare%'
+          OR campaign_name ILIKE '%PULIOGARE%' OR campaign_name ILIKE '%PULIYOGRE%'  OR campaign_name ILIKE '%Sambhar%' 
+          OR campaign_name ILIKE '%Tomato Rice%' OR campaign_name ILIKE '%Bisibelebath%'                                                     THEN 'veg_masalas'
+
+
+        else 'other'
+
+      end as product_cat, 
+    estimated_budget_consumed as metric
+    from mtr_other_ads.mtr_blinkit_ads_product_listing_7jan2025_march2026
+    WHERE campaign_Date BETWEEN '2024-01-01' and '2026-02-28' and lower(region) = 'unmapped'
+  )
+  select 
+  "Date",
+
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'breakfast_mixes' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_BFM_NATIONAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'batter' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_BATTER_NATIONAL",
+    COALESCE(SUM(CASE WHEN lower(product_cat) = '3_minute_breakfast' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_3MIN_NATIONAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'veg_masalas' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_VEG_MASALAS_NATIONAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'spices' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_SPICES_NATIONAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'fresh' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_FRESH_NATIONAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'sweet_sweets_mix' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_SWEET+SWEET_MIXES_NATIONAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'health_drink_mix' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_HEALTH_DRINK_MIX_NATIONAL",
+  	COALESCE(SUM(CASE WHEN lower(product_cat) = 'other' THEN metric ELSE 0 END), 0) AS "GRP6_BLINKITPL_MD_SPENDS_PRDT_OTHER_NATIONAL",
+
+  	COALESCE(SUM(metric), 0) AS "BLINKITPL_MD_SPENDS_ALL_NATIONAL" 
+
+  FROM base
+  GROUP BY "Date"
+  ORDER BY "Date"
+);
+
