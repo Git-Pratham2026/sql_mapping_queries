@@ -1,9 +1,11 @@
 --fb ads
+create table public.meta_spends_jan24_mar26 as(
 with base as (
 select 
 campaign_date,
 ad_name,
 region ,
+campaign_name,
 COALESCE(SUM(spend) FILTER (WHERE region = 'Karnataka'), 0) AS Karnataka,
 COALESCE(SUM(spend) FILTER (WHERE region IN ('Uttarakhand', 'Uttar Pradesh','Delhi','Haryana')), 0) AS Delhi_UP_H,
 COALESCE(SUM(spend) FILTER (WHERE region IN ('Chandigarh', 'Punjab region','Jammu and Kashmir','Himachal Pradesh')), 0) AS PB_HP_JK,
@@ -20,49 +22,96 @@ COALESCE(SUM(spend) FILTER (WHERE region IN ('Chhattisgarh', 'Madhya Pradesh')),
 COALESCE(SUM(spend) FILTER (WHERE region IN ('Assam', 'Meghalaya', 'Tripura', 'Arunachal Pradesh', 'Manipur', 'Sikkim', 'Nagaland', 'Mizoram')), 0) AS NE
 FROM public.merged_dims_measures mdm 
 where campaign_date between '2024-01-01' and '2026-03-30'
-group by campaign_date,ad_name,region
+group by campaign_date,ad_name,region,campaign_name
 ),
  pivot as (
-SELECT ad_name,campaign_date AS "Date", 'APT' AS "Geo", APT AS metric FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Maha', Maha FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Karnataka', Karnataka FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Delhi_UP_H', Delhi_UP_H FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Tamil_Nadu', Tamil_Nadu FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Gujarat', Gujarat FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'West_Bengal', West_Bengal FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'PB_HP_JK', PB_HP_JK FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Rajasthan', Rajasthan FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Kerala', Kerala FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'MP', MP FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'Odisha', Odisha FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'NE', NE FROM base
-    UNION ALL SELECT ad_name,campaign_date, 'BiharJ', BiharJ FROM base
+SELECT ad_name,campaign_name,campaign_date AS "Date", 'APT' AS "Geo", APT AS metric FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Maha', Maha FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Karnataka', Karnataka FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Delhi_UP_H', Delhi_UP_H FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Tamil_Nadu', Tamil_Nadu FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Gujarat', Gujarat FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'West_Bengal', West_Bengal FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'PB_HP_JK', PB_HP_JK FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Rajasthan', Rajasthan FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Kerala', Kerala FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'MP', MP FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'Odisha', Odisha FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'NE', NE FROM base
+    UNION ALL SELECT ad_name,campaign_name,campaign_date, 'BiharJ', BiharJ FROM base
   ),
   categorised as (
   select
   "Date",
   "Geo",
-  case
-  	when ad_name ilike '%dinning%' or ad_name ilike '%dining%' or ad_name ilike '%bowl%' then 'Dinning'
-  	when ad_name ilike '%Kitchen%' then 'Kitchen'
-  	when ad_name ilike '%decor%'  then 'Decor'
-  	else 'Others' 
-  	end as product_category,
+
+case
+	when campaign_name ilike '%dpa%' or campaign_name ilike '%catalog%' then 'dpa'
+    else 'non_dpa'
+	end as dpa_campaigns,
+case
+     WHEN ad_name ILIKE '%VIDEO%' THEN 'VIDEO'
+     WHEN ad_name ILIKE '%STATIC%' THEN 'STATIC'
+     ELSE 'OTHERS'
+     END AS GRP,
+  CASE
+    WHEN ad_name ILIKE '%dinning%' 
+      OR ad_name ILIKE '%dining%' 
+      OR ad_name ILIKE '%bowl%' 
+      OR ad_name ILIKE '%bottle%' 
+      OR ad_name ILIKE '%cup%' 
+      OR ad_name ILIKE '%floralcup%' 
+      OR ad_name ILIKE '%platter%' 
+      OR ad_name ILIKE '%glass%' 
+      OR ad_name ILIKE '%tumbler%' 
+      OR ad_name ILIKE '%jug%' 
+      OR ad_name ILIKE '%tissue%' 
+    THEN 'Dining'
+
+    WHEN ad_name ILIKE '%kitchen%' 
+      OR ad_name ILIKE '%jar%' 
+      OR ad_name ILIKE '%steel%' 
+      OR ad_name ILIKE '%groovo%' 
+      OR ad_name ILIKE '%lunch%' 
+      OR ad_name ILIKE '%cook%' 
+      OR ad_name ILIKE '%fridge%' 
+    THEN 'Kitchen'
+
+    WHEN ad_name ILIKE '%decor%' 
+      OR ad_name ILIKE '%holder%' 
+    THEN 'Decor'
+
+    WHEN ad_name ILIKE '%bath%' 
+    THEN 'Bath'
+
+    ELSE 'Others'
+END as product_mapping,
   	metric
   	from pivot)
   	select
   	"Date",
   	"Geo",
---product_level
-  	COALESCE(SUM(CASE WHEN product_category = 'Dinning' THEN metric ELSE 0 END), 0) AS "GRP1_META_PRODUCT_Dinning",
-	COALESCE(SUM(CASE WHEN product_category = 'Kitchen' THEN metric ELSE 0 END), 0) AS "GRP1_META_PRODUCT_Kitchen",
-	COALESCE(SUM(CASE WHEN product_category = 'Decor' THEN metric ELSE 0 END), 0) AS "GRP1_META_PRODUCT_Decor",
-	COALESCE(SUM(CASE WHEN product_category = 'Others' THEN metric ELSE 0 END), 0) AS "GRP1_META_PRODUCT_Others",
+
+--	dpa
+	COALESCE(SUM(CASE WHEN dpa_campaigns = 'dpa' THEN metric ELSE 0 END), 0) AS "GRP1_META_MD_DPA",
+	COALESCE(SUM(CASE WHEN dpa_campaigns = 'non_dpa' THEN metric ELSE 0 END), 0) AS "GRP1_META_MD_NON_DPA",
+--	grp
+	COALESCE(SUM(CASE WHEN GRP = 'VIDEO' THEN metric ELSE 0 END), 0) AS "GRP51_META_MD_GRP_VIDEO",
+	COALESCE(SUM(CASE WHEN GRP = 'STATIC' THEN metric ELSE 0 END), 0) AS "GRP51_META_MD_GRP_NON_STATIC",
+	COALESCE(SUM(CASE WHEN GRP = 'OTHERS' THEN metric ELSE 0 END), 0) AS "GRP51_META_MD_GRP_OTHERS",
+--product
+	COALESCE(SUM(CASE WHEN product_mapping = 'Dining' THEN metric ELSE 0 END), 0) AS "GRP52_META_MD_PRDT_DINING",
+    COALESCE(SUM(CASE WHEN product_mapping = 'Kitchen' THEN metric ELSE 0 END), 0) AS "GRP52_META_MD_PRDT_KITCHEN",
+    COALESCE(SUM(CASE WHEN product_mapping = 'Decor' THEN metric ELSE 0 END), 0) AS "GRP52_META_MD_PRDT_DECOR",
+	COALESCE(SUM(CASE WHEN product_mapping = 'Bath' THEN metric ELSE 0 END), 0) AS "GRP52_META_MD_PRDT_BATH",
+    COALESCE(SUM(CASE WHEN product_mapping = 'Others' THEN metric ELSE 0 END), 0) AS "GRP52_META_MD_PRDT_OTHERS",
+
 	COALESCE(SUM(metric), 0) AS "META_MD_ALL" 
   FROM categorised
   GROUP BY "Date", "Geo"
   ORDER BY "Date", "Geo"
-;
+  );
+
   
   --google ads
 
@@ -127,7 +176,28 @@ SELECT campaign_type,campaign_name,campaign_date AS "Date", 'APT' AS "Geo", APT 
       end as product_category,
       case 
  			when campaign_type = 'SEARCH' and  campaign_name  ilike '%brand%' and  campaign_name not ilike   '%non%' then 'brand_campaign'
- 			when campaign_type = 'SEARCH' and campaign_name  ilike '%brand%' and  campaign_name  ilike   '%non%' then 'non_brand_campaign'
+ 			when (campaign_type = 'SEARCH' and campaign_name  ilike '%brand%' and  campaign_name  ilike   '%non%' ) or
+ 			 campaign_name in ('Nestasia_Search_Generic (New)_Categories_18th Jan 24',
+ 			'Category | Kitchen | DSA | Search',
+ 			'Category | Dining | Generic Search Category | Dining | Generic Search for max Conv Value No ROAS'
+ 			'Nestasia_KW_Generic_Search_15th_may_Jars',
+ 			'ML_Search_Rakhi_17July',
+ 			'Nestasia_KW_Generic_Search_15th_may_Lunch_Boxes',
+ 			'Nestasia_KW_Generic_Search_15th_may_Water_Bottles',
+ 			'Category | Dining | Generic Search',
+ 			'Nestasia_Search_Generic_Broad_Decor_24th_Dec_2024',
+ 			'ML_Search_celeb_19Aug',
+ 			'Nestasia_KW_Generic_Search_9th_may_Exact',
+ 			'Nestasia_KW_Generic_Search_6th_may',
+ 			'Nestasia_RakhiSale_GenericSearch_12JULY25',
+ 			'Nestasia_KW_Generic_Search_15th_may_Fridge_Containers',
+ 			'Nestasia_WeddingGift_SearchCampaign_29thNov25',
+ 			'Category | Others | Remarketing | DSA | Search',
+ 			'ML_Search_DSA_Category_12July',
+ 			'Category | Decor | DSA | Search',
+ 			'ML_Search_Shoulder&Tote Bags_15/07/24',
+ 			'Nestasia_Search_Generic_Broad_Dining-Kitchen_24th_Dec_2024',
+ 			'Category | Bath | DSA | Search')then 'non_brand_campaign'
  			else 'other_campaigns'
  		end as brand_mapping,
     metric
@@ -146,22 +216,21 @@ SELECT campaign_type,campaign_name,campaign_date AS "Date", 'APT' AS "Geo", APT 
 	COALESCE(SUM(CASE WHEN campaign_group in ('DEMAND_GEN','PERFORMANCE_MAX','OTHERS','SHOPPING','VIDEO') THEN metric ELSE 0 END), 0) AS "GOOGLE_MD_NON_SEARCH",	
     
 --product_level 
-    COALESCE(SUM(CASE WHEN product_category= 'Dinning' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_PRDT__Dinning",
-	COALESCE(SUM(CASE WHEN product_category = 'Kitchen' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_PRDT_Kitchen",
-	COALESCE(SUM(CASE WHEN product_category = 'Decor' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_PRDT_Decor",
-	COALESCE(SUM(CASE WHEN product_category = 'Others_unmapped' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE-MD_PRDT_Others",
+    COALESCE(SUM(CASE WHEN product_category= 'Dinning' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_PRDT_DINNING",
+	COALESCE(SUM(CASE WHEN product_category = 'Kitchen' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_PRDT_KITCHEN",
+	COALESCE(SUM(CASE WHEN product_category = 'Decor' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_PRDT_DECOR",
+	COALESCE(SUM(CASE WHEN product_category = 'Others_unmapped' THEN metric ELSE 0 END), 0) AS "GRP3_GOOGLE_MD_PRDT_OTHERS",
 	
 --	brand/nonbrand
-    coalesce(sum(case when brand_mapping='brand_campaign' then metric else 0 end),0) as "GRP50_GOOGLE_MD_brand_campaign",
-    coalesce(sum(case when brand_mapping='non_brand_campaign' then metric else 0 end),0) as "GRP50_GOOGLE_MD_non_brand_campaign",
-    coalesce(sum(case when brand_mapping='other_campaigns' then metric else 0 end),0) as "GRP50_GOOGLE_MD_other_campaigns",
+    coalesce(sum(case when brand_mapping='brand_campaign' then metric else 0 end),0) as "GRP50_GOOGLE_MD_BRAND_CAMPAIGN",
+    coalesce(sum(case when brand_mapping='non_brand_campaign' then metric else 0 end),0) as "GRP50_GOOGLE_MD_NON_BRAND_CAMPAIGN",
+    coalesce(sum(case when brand_mapping='other_campaigns' then metric else 0 end),0) as "GRP50_GOOGLE_MD_OTHER_CAMPAIGNS",
     COALESCE(SUM(metric), 0) AS "GOOGLE_MD_ALL" 
     
   FROM categorised
   GROUP BY "Date", "Geo"
   ORDER BY "Date", "Geo"
 );
-
 
 --d2c orders
 create table public.d2c_orders_jan24_mar26 as (
@@ -257,10 +326,6 @@ FROM categorised
 
 
 --amazon orders
-
-
-
-
 create table  public.amazon_orders_jan24_mar26 as (
 with base as  (
 select 
@@ -339,8 +404,6 @@ FROM categorised
 
 
 --offline store 
-
-
 create table public.offline_orders_jan24_mar26 as (
 with base as  (
 select 
@@ -420,7 +483,7 @@ COALESCE(SUM(CASE WHEN product_category = 'Decor' and new_repeat in ('Repeat','R
 COALESCE(SUM(CASE WHEN product_category = 'Kitchen' and new_repeat in ('Repeat','Returning') THEN metric ELSE 0 END),0) AS "GRP11_OFFLINE_PRDT_Kitchen_repeat",
 COALESCE(SUM(CASE WHEN product_category = 'others' and new_repeat in ('Repeat','Returning') THEN metric ELSE 0 END),0) AS "GRP11_OFFLINE_PRDT_others_repeat",
 
---d2c all
+--offline all
 COALESCE(SUM(metric), 0) AS "OFFLINE_Y_ALL"
  
 FROM categorised
@@ -430,8 +493,6 @@ FROM categorised
 
 
 --myntra orders
-
-
 create table public.myntra_orders_jan24_mar26 as (
 with base as  (
 select 
@@ -491,7 +552,7 @@ SELECT order_date AS "Date", 'APT' AS "Geo",category,APT AS metric FROM base
 COALESCE(SUM(CASE when product_category = 'Dining' THEN metric ELSE 0 END),0) AS "GRP12_MYNTRA_PRDT_Dining",
 COALESCE(SUM(CASE WHEN product_category = 'Kitchen' THEN metric ELSE 0 END),0) AS "GRP12_MYNTRA_PRDT_Kitchen",
 COALESCE(SUM(CASE WHEN product_category = 'others' THEN metric ELSE 0 END),0) AS "GRP12_MYNTRA_PRDT_others",
---d2c all
+--myntra all
 COALESCE(SUM(metric), 0) AS "MYNTRA_Y_ALL"
  
 FROM categorised
@@ -501,7 +562,6 @@ FROM categorised
 
 
 --flipkart orders
-
 create table public.flipkart_orders_jan24_mar26 as (
 with base as  (
 select 
@@ -572,8 +632,6 @@ FROM categorised
 );
 
 --qcom orders
-
-
 create table public.qcom_orders_jan24_mar26 as (
 with base as  (
 select 
@@ -685,8 +743,6 @@ COALESCE(SUM(CASE when channel_name = 'Swiggy' and  product_category = 'others' 
 
 
 --other_ads (flipkart)
-
-
 create table public.flipkart_ads_jan24_mar26 as (
 with base as (
 select 
@@ -715,8 +771,6 @@ order by "Date");
 
 
 --other_ads (MYNTRA)
-
-
 create table public.myntra_ads_jan24_mar26 as(
 with base as (
 select 
@@ -743,9 +797,6 @@ order by "Date");
 
 
 --other_ads(MP)(instamart)
-
-
-
 create table public.insta_mpads_jan24_mar26 as(
 with base as (
 select 
@@ -831,7 +882,6 @@ END as product_category,
   
 
 --mp_ads(amzon)
-
 create table public.amazon_mpads_jan24_mar26 as (
 with base as (
 select 
@@ -923,9 +973,6 @@ group by "Date"
 order by "Date");
 
 --d2c discounts
-
-
-
 create table public.d2c_discounts_jan24_mar26 as (
   WITH base AS (
     SELECT 
@@ -1065,8 +1112,6 @@ COALESCE(SUM(discount_metric) * 100.0 / NULLIF(SUM(mrp_metric),0),0) AS "D2C_NMD
 
 
 --OFFLINE DISCOUNT
-
-
 create table public.offline_discounts_jan24_mar26 as (
 WITH base AS (
     SELECT 
