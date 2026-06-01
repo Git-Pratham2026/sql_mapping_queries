@@ -12,9 +12,9 @@
 
 /*-------------------------------------------------------------------------*/
 -- 1. CREATING GOOGLE SPENDS (GRP1, GRP2)
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-CREATE TABLE kapiva_mrd.kapiva_google_spends_1stjan2025_31stmarch2026 AS (
+
+CREATE TABLE kapiva_mrd.kapiva_google_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
 	SELECT campaign_date AS "date",
@@ -24,7 +24,7 @@ WITH base AS (
 		   spend
 	FROM kapiva_gads.kapiva_gads_cmp_geo
 	WHERE geo_country = 'India'
-	AND campaign_date BETWEEN '2025-01-01' AND '2026-03-31'
+	AND campaign_date BETWEEN '2025-01-01' AND '2026-04-30'
 ),
 mapped AS (
 	SELECT "date",
@@ -65,23 +65,23 @@ aggregated AS (
 	SELECT "date",
 			"geo",
 			
--- CAMPAIGN SPENDS
-SUM(CASE WHEN campaign_type = 'VIDEO' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_VIDEO",
-SUM(CASE WHEN campaign_type = 'PERFORMANCE_MAX' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_PERFORMANCE_MAX",
-SUM(CASE WHEN campaign_type = 'DEMAND_GEN' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_DEMANDGEN",
-SUM(CASE WHEN campaign_type = 'SEARCH' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_SEARCH",
-SUM(CASE WHEN campaign_type = 'SHOPPING' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_SHOPPING",
-SUM(CASE WHEN campaign_type = 'MULTI_CHANNEL' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_MULTI_CHANNEL",
+			-- CAMPAIGN SPENDS
+			SUM(CASE WHEN campaign_type = 'VIDEO' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_VIDEO",
+			SUM(CASE WHEN campaign_type = 'PERFORMANCE_MAX' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_PERFORMANCE_MAX",
+			SUM(CASE WHEN campaign_type = 'DEMAND_GEN' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_DEMANDGEN",
+			SUM(CASE WHEN campaign_type = 'SEARCH' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_SEARCH",
+			SUM(CASE WHEN campaign_type = 'SHOPPING' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_SHOPPING",
+			SUM(CASE WHEN campaign_type = 'MULTI_CHANNEL' THEN spend ELSE 0 END) AS "GRP1_GOOGLE_MD_CMP_MULTI_CHANNEL",
 
--- PRODUCT SPENDS
-SUM(CASE WHEN product_category = 'Dia Free' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_DIAFREE",
-SUM(CASE WHEN product_category = 'Shilajit Gold' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_SHILAJITGOLD",
-SUM(CASE WHEN product_category = 'Himalaya Shilajit' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_HIMALAYASHILAJIT",
-SUM(CASE WHEN product_category = 'Cholest Fit' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_CHOLESTFIT",
-SUM(CASE WHEN product_category = 'BP Care' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_BPCARE",
-SUM(CASE WHEN product_category = 'Liver Care Juice' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_LIVERCARE",
-SUM(CASE WHEN product_category = 'Shatavari' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_SHATAVARI",
-SUM(CASE WHEN product_category = 'Others' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_OTHERS",
+			-- PRODUCT SPENDS
+			SUM(CASE WHEN product_category = 'Dia Free' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_DIAFREE",
+			SUM(CASE WHEN product_category = 'Shilajit Gold' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_SHILAJITGOLD",
+			SUM(CASE WHEN product_category = 'Himalaya Shilajit' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_HIMALAYASHILAJIT",
+			SUM(CASE WHEN product_category = 'Cholest Fit' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_CHOLESTFIT",
+			SUM(CASE WHEN product_category = 'BP Care' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_BPCARE",
+			SUM(CASE WHEN product_category = 'Liver Care Juice' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_LIVERCARE",
+			SUM(CASE WHEN product_category = 'Shatavari' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_SHATAVARI",
+			SUM(CASE WHEN product_category = 'Others' THEN spend ELSE 0 END) AS "GRP2_GOOGLE_MD_PRODUCT_OTHERS",
 			
 			-- TOTAL GOOGLE SPEND
 			SUM(spend) AS "GOOGLE_MD_ALL"
@@ -97,29 +97,24 @@ ORDER BY "date", "geo"
  
 
 /*-------------------------------------------------------------------------*/
--- 2. META SPENDS TABLE  (GRP3, GRP4)
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
+-- 25. META SPENDS TABLE  (GRP77)
 
-
-CREATE TABLE kapiva_mrd.kapiva_meta_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_meta_funnel_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT
         campaign_date::date AS "date",
         region AS raw_geo,
-        UPPER(TRIM(objective)) AS objective,
-        campaign_name,
-        spend
-    FROM kapiva_fb_ads.kapiva_fb_cmp_geo
-    WHERE country = 'IN'
-      AND campaign_date BETWEEN '2025-01-01' AND '2026-03-31'
+        UPPER(TRIM(cmp_mapping)) AS funnel_category_mapped,
+        SUM(spend) AS spend
+    FROM kapiva_fb_ads.kapiva_dims_measures_mapped
+    WHERE campaign_date >= '2025-01-01' AND campaign_date < '2026-05-01'
+    GROUP BY 1,2,3
 ),
 
 mapped AS (
     SELECT
         "date",
-
-        -- GEO MAPPING
         CASE
             WHEN raw_geo = 'Karnataka' THEN 'Karnataka'
             WHEN raw_geo IN ('Delhi','Uttarakhand','Haryana','Uttar Pradesh') THEN 'Delhi_UP_H'
@@ -141,109 +136,176 @@ mapped AS (
             ELSE 'Others'
         END AS geo,
 
-        objective,
-        campaign_name,
         spend,
 
-        -- PRODUCT MAPPING 
         CASE
-            WHEN campaign_name ILIKE '%diafree%' THEN 'Dia Free'
-            WHEN campaign_name ILIKE '%shilajitgold%' OR campaign_name ILIKE '%sgold%' THEN 'Shilajit Gold'
-            WHEN campaign_name ILIKE '%shilajit%' OR campaign_name ILIKE '%energy%' OR campaign_name ILIKE '%shilajitplusgummies%' THEN 'Himalaya Shilajit'
-            WHEN campaign_name ILIKE '%cholestfit%' THEN 'Cholest Fit'
-            WHEN campaign_name ILIKE '%bpcare%' THEN 'BP Care'
-            WHEN campaign_name ILIKE '%livercare%' THEN 'Liver Care Juice'
-            WHEN campaign_name ILIKE '%shatavari%' THEN 'Shatavari'
-            ELSE 'Others'
-        END AS product_category,
-
-        
-		-- PRODUCT MAPPING
-        CASE
-            WHEN objective = 'OUTCOME_SALES' AND campaign_name ILIKE '%TOF_Diafree%' THEN 'TOF_Diafree'
-            WHEN objective = 'OUTCOME_SALES' AND (campaign_name ILIKE '%TOF_shilajitgold%' OR campaign_name ILIKE '%TOF_sgold%') THEN 'TOF_ShilajitGold'
-            WHEN objective = 'OUTCOME_SALES' AND (campaign_name ILIKE '%TOF_shilajit%' OR campaign_name ILIKE '%TOF_energy%' OR campaign_name ILIKE '%TOF_whey%' OR campaign_name ILIKE '%TOF_testofuel%') THEN 'TOF_HimalayaShilajit'
-            WHEN objective = 'OUTCOME_SALES' AND campaign_name ILIKE '%TOF%' THEN 'TOF_Others'
-            
-            WHEN objective = 'OUTCOME_SALES' AND (campaign_name ILIKE '%NoCap_shilajitgold%' OR campaign_name ILIKE '%NoCap_sgold%') THEN 'NOCAP_ShilajitGold'
-            WHEN objective = 'OUTCOME_SALES' AND (campaign_name ILIKE '%NoCap_shilajit%' OR campaign_name ILIKE '%Nocap_energy%' OR campaign_name ILIKE '%Nocap_whey%' OR campaign_name ILIKE '%Nocap_testofuel%' OR campaign_name ILIKE '%NoCap_shilajitplusgummies%' OR campaign_name ILIKE '%NoCap_energysips%' OR campaign_name ILIKE '%NoCap_energymix%') THEN 'NOCAP_HimalayaShilajit'
-            WHEN objective = 'OUTCOME_SALES' AND campaign_name ILIKE '%Nocap%' THEN 'NOCAP_Others'
-
-            WHEN objective = 'OUTCOME_SALES' AND campaign_name ILIKE '%Retention%' THEN 'RETENTION'
-            WHEN objective = 'OUTCOME_SALES' AND (campaign_name ILIKE '%DPA%' OR campaign_name ILIKE '%NDPA%' OR campaign_name ILIKE '%cataloguesales%') THEN 'DPA_CATALOGUE'
-            WHEN objective = 'OUTCOME_SALES' AND campaign_name ILIKE '%BOF%' THEN 'BOF'
-            WHEN objective = 'OUTCOME_SALES' AND campaign_name ILIKE 'cap_%' THEN 'CAP'  
-            
-            ELSE 'Others'
-        END AS campaign_category
+            WHEN funnel_category_mapped IN ('TOF-VV','TOF_VV') THEN 'TOF_VV'
+            WHEN funnel_category_mapped IN ('TOF-VC','TOF_VC') THEN 'TOF_VC'
+            WHEN funnel_category_mapped IN ('TOF-RNF','TOF_RNF') THEN 'TOF_RNF'
+            WHEN funnel_category_mapped = 'TOF' THEN 'TOF'
+            WHEN funnel_category_mapped IN ('BOF-ND','BOF_ND') THEN 'BOF_ND'
+            WHEN funnel_category_mapped = 'BOF' THEN 'BOF'
+            WHEN funnel_category_mapped = 'ADVANTAGE' THEN 'ADVANTAGE'
+            WHEN funnel_category_mapped = 'RETENTION' THEN 'RETENTION'
+            WHEN funnel_category_mapped IS NOT NULL OR funnel_category_mapped <> ''
+            THEN 'OTHERS'
+        END AS funnel_category
     FROM base
-),
-
-aggregated AS (
-    SELECT
-        "date",
-        geo,
-
-        -- TOF VARIABLES
-        SUM(CASE WHEN campaign_category = 'TOF_Diafree' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_DIAFREE",
-        SUM(CASE WHEN campaign_category = 'TOF_ShilajitGold' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_SHILAJITGOLD",
-        SUM(CASE WHEN campaign_category = 'TOF_HimalayaShilajit' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_HIMALAYASHILAJIT",
-        SUM(CASE WHEN campaign_category = 'TOF_Others' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_OTHERS",
-
-        SUM(CASE WHEN campaign_name ILIKE '%TOF%' THEN spend ELSE 0 END) AS "META_MD_CMP_OUTCOMESALES_TOF_ALL",
-
-        -- NOCAP VARIABLES
-        SUM(CASE WHEN campaign_category = 'NOCAP_HimalayaShilajit' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_NOCAP_HIMALAYASHILAJIT",
-        SUM(CASE WHEN campaign_category = 'NOCAP_ShilajitGold' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_NOCAP_SHILAJITGOLD",
-        SUM(CASE WHEN campaign_category = 'NOCAP_Others' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_NOCAP_OTHERS",
-
-        SUM(CASE WHEN campaign_name ILIKE '%Nocap%' THEN spend ELSE 0 END) AS "META_MD_CMP_OUTCOMESALES_NOCAP_ALL",
-
-        
-        SUM(CASE WHEN campaign_category = 'RETENTION' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_RETENTION",
-        SUM(CASE WHEN campaign_category = 'DPA_CATALOGUE' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_DPA_CATALOGUE",
-        SUM(CASE WHEN campaign_category = 'CAP' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_CAP",
-        SUM(CASE WHEN campaign_category = 'BOF' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_BOF",
-        SUM(CASE WHEN campaign_category = 'Others' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OTHERS",
-
-        /* ================= PRODUCT LEVEL ================= */
-        SUM(CASE WHEN product_category = 'Dia Free' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_DIAFREE",
-        SUM(CASE WHEN product_category = 'Shilajit Gold' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_SHILAJITGOLD",
-        SUM(CASE WHEN product_category = 'Himalaya Shilajit' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_HIMALAYASHILAJIT",
-        SUM(CASE WHEN product_category = 'Cholest Fit' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_CHOLESTFIT",
-        SUM(CASE WHEN product_category = 'BP Care' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_BPCARE",
-        SUM(CASE WHEN product_category = 'Liver Care Juice' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_LIVERCARE",
-        SUM(CASE WHEN product_category = 'Shatavari' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_SHATAVARI",
-        SUM(CASE WHEN product_category = 'Others' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_OTHERS",
-
-        SUM(spend) AS "META_MD_ALL"
-
-    FROM mapped
-    GROUP BY 1,2
 )
 
-SELECT *
-FROM aggregated
-ORDER BY "date", geo
-
+SELECT
+    "date",
+    geo,
+    SUM(CASE WHEN funnel_category = 'TOF_VV' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_TOFVV",
+    SUM(CASE WHEN funnel_category = 'TOF_VC' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_TOFVC",
+    SUM(CASE WHEN funnel_category = 'TOF_RNF' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_TOFRNF",
+    SUM(CASE WHEN funnel_category = 'TOF' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_TOF",
+    SUM(CASE WHEN funnel_category = 'BOF_ND' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_BOFND",
+    SUM(CASE WHEN funnel_category = 'BOF' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_BOF",
+    SUM(CASE WHEN funnel_category = 'ADVANTAGE' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_ADVANTAGE",
+    SUM(CASE WHEN funnel_category = 'RETENTION' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_RETENTION",
+    SUM(CASE WHEN funnel_category = 'OTHERS' THEN spend ELSE 0 END) AS "GRP77_META_MD_FUNNEL_OTHERS"
+FROM mapped
+GROUP BY 1,2
 );
 
 
+/*-------------------------------------------------------------------------*/
+-- 2. META SPENDS TABLE  (GRP3,4)
 
+CREATE TABLE kapiva_mrd.kapiva_meta_campaign_product_1stjan2025_30thapril2026 AS (
 
+WITH base AS (
+    SELECT
+        campaign_date::date AS "date",
+        region AS raw_geo,
+        UPPER(TRIM(objective)) AS objective,
+        LOWER(campaign_name) AS campaign_name,
+        SUM(spend) AS spend
+    FROM kapiva_fb_ads.kapiva_fb_cmp_geo
+    WHERE country = 'IN'
+      AND campaign_date >= '2025-01-01'
+      AND campaign_date < '2026-05-01'
+    GROUP BY 1,2,3,4
+),
+
+mapped AS (
+
+    SELECT
+        "date",
+
+        -- GEO MAPPING
+        CASE
+            WHEN raw_geo = 'Karnataka' THEN 'Karnataka'
+            WHEN raw_geo IN ('Delhi','Uttarakhand','Haryana','Uttar Pradesh') THEN 'Delhi_UP_H'
+            WHEN raw_geo IN ('Punjab region','Himachal Pradesh','Jammu and Kashmir','Chandigarh') THEN 'PB_HP_JK'
+            WHEN raw_geo IN ('Tamil Nadu','Puducherry') THEN 'Tamil_Nadu'
+            WHEN raw_geo IN ('Gujarat','Dadra and Nagar Haveli') THEN 'Gujarat'
+            WHEN raw_geo = 'West Bengal' THEN 'West_Bengal'
+            WHEN raw_geo = 'Rajasthan' THEN 'Rajasthan'
+            WHEN raw_geo = 'Kerala' THEN 'Kerala'
+            WHEN raw_geo = 'Odisha' THEN 'Odisha'
+            WHEN raw_geo IN ('Goa','Maharashtra') THEN 'Maha'
+            WHEN raw_geo IN ('Telangana','Andhra Pradesh') THEN 'APT'
+            WHEN raw_geo IN ('Bihar','Jharkhand') THEN 'BiharJ'
+            WHEN raw_geo IN ('Chhattisgarh','Madhya Pradesh') THEN 'MP'
+            WHEN raw_geo IN ('Assam','Meghalaya','Tripura','Arunachal Pradesh','Manipur','Sikkim','Nagaland','Mizoram') THEN 'NE'
+            ELSE 'Others'
+        END AS geo,
+        campaign_name,
+        objective,
+        spend,
+
+        -- CAMAPIGN MAPPING
+        CASE
+            WHEN objective = 'OUTCOME_SALES' AND campaign_name LIKE '%tof_diafree%' THEN 'TOF_Diafree'
+            WHEN objective = 'OUTCOME_SALES' AND (campaign_name LIKE '%tof_shilajitgold%' OR campaign_name LIKE '%tof_sgold%') THEN 'TOF_ShilajitGold'
+            WHEN objective = 'OUTCOME_SALES' AND (campaign_name LIKE '%tof_shilajit%' OR campaign_name LIKE '%tof_energy%'
+                     OR campaign_name LIKE '%tof_whey%' OR campaign_name LIKE '%tof_testofuel%') THEN 'TOF_HimalayaShilajit'
+            WHEN objective = 'OUTCOME_SALES' AND campaign_name LIKE '%tof%' THEN 'TOF_Others'
+            WHEN objective = 'OUTCOME_SALES' AND ( campaign_name LIKE '%nocap_shilajitgold%' OR campaign_name LIKE '%nocap_sgold%') THEN 'NOCAP_ShilajitGold'
+            WHEN objective = 'OUTCOME_SALES' AND (campaign_name LIKE '%nocap_shilajit%' OR campaign_name LIKE '%nocap_energy%'  OR campaign_name LIKE '%nocap_whey%'
+                     OR campaign_name LIKE '%nocap_testofuel%' OR campaign_name LIKE '%nocap_shilajitplusgummies%' OR campaign_name LIKE '%nocap_energysips%'
+                     OR campaign_name LIKE '%nocap_energymix%') THEN 'NOCAP_HimalayaShilajit'
+            WHEN objective = 'OUTCOME_SALES' AND campaign_name LIKE '%nocap%' THEN 'NOCAP_Others'
+            WHEN objective = 'OUTCOME_SALES' AND campaign_name LIKE '%retention%' THEN 'RETENTION'
+            WHEN objective = 'OUTCOME_SALES' AND (campaign_name LIKE '%dpa%' OR campaign_name LIKE '%ndpa%' OR campaign_name LIKE '%cataloguesales%') THEN 'DPA_CATALOGUE'
+            WHEN objective = 'OUTCOME_SALES' AND campaign_name LIKE '%bof%' THEN 'BOF'
+            WHEN objective = 'OUTCOME_SALES' AND campaign_name LIKE 'cap_%' THEN 'CAP'
+            ELSE 'Others'
+        END AS campaign_category,
+
+        -- PRODUCT MAPPING
+        CASE
+            WHEN campaign_name LIKE '%diafree%' THEN 'Dia Free'
+            WHEN campaign_name LIKE '%shilajitgold%' OR campaign_name LIKE '%sgold%' THEN 'Shilajit Gold'
+            WHEN campaign_name LIKE '%shilajit%' OR campaign_name LIKE '%energy%'  OR campaign_name LIKE '%shilajitplusgummies%' THEN 'Himalaya Shilajit'
+            WHEN campaign_name LIKE '%cholestfit%' THEN 'Cholest Fit'
+            WHEN campaign_name LIKE '%bpcare%' THEN 'BP Care'
+            WHEN campaign_name LIKE '%livercare%' THEN 'Liver Care Juice'
+            WHEN campaign_name LIKE '%shatavari%' THEN 'Shatavari'
+            ELSE 'Others'
+        END AS product_category
+
+    FROM base
+)
+
+SELECT
+    "date",
+    geo,
+
+    -- CAMPAIGN PRODUCT VARIABLES
+    SUM(CASE WHEN campaign_category = 'TOF_Diafree' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_DIAFREE",
+    SUM(CASE WHEN campaign_category = 'TOF_ShilajitGold' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_SHILAJITGOLD",
+    SUM(CASE WHEN campaign_category = 'TOF_HimalayaShilajit' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_HIMALAYASHILAJIT",
+    SUM(CASE WHEN campaign_category = 'TOF_Others' THEN spend ELSE 0 END)  AS "GRP3_META_MD_CMP_OUTCOMESALES_TOF_OTHERS",
+    SUM(CASE WHEN campaign_name LIKE '%tof%' THEN spend ELSE 0 END) AS "META_MD_CMP_OUTCOMESALES_TOF_ALL",
+    SUM(CASE WHEN campaign_category = 'NOCAP_HimalayaShilajit' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_NOCAP_HIMALAYASHILAJIT",
+    SUM(CASE WHEN campaign_category = 'NOCAP_ShilajitGold' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_NOCAP_SHILAJITGOLD",
+    SUM(CASE WHEN campaign_category = 'NOCAP_Others' THEN spend ELSE 0 END)  AS "GRP3_META_MD_CMP_OUTCOMESALES_NOCAP_OTHERS",
+    SUM(CASE WHEN campaign_name LIKE '%nocap%' THEN spend ELSE 0 END) AS "META_MD_CMP_OUTCOMESALES_NOCAP_ALL",
+    SUM(CASE WHEN campaign_category = 'RETENTION' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_RETENTION",
+    SUM(CASE WHEN campaign_category = 'DPA_CATALOGUE' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_DPA_CATALOGUE",
+    SUM(CASE WHEN campaign_category = 'CAP' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_CAP",
+    SUM(CASE WHEN campaign_category = 'BOF' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OUTCOMESALES_BOF",
+    SUM(CASE WHEN campaign_category = 'Others' THEN spend ELSE 0 END) AS "GRP3_META_MD_CMP_OTHERS",
+
+    -- PRODUCT VARIABLES
+    SUM(CASE WHEN product_category = 'Dia Free' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_DIAFREE",
+    SUM(CASE WHEN product_category = 'Shilajit Gold' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_SHILAJITGOLD",
+    SUM(CASE WHEN product_category = 'Himalaya Shilajit' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_HIMALAYASHILAJIT",
+    SUM(CASE WHEN product_category = 'Cholest Fit' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_CHOLESTFIT",
+    SUM(CASE WHEN product_category = 'BP Care' THEN spend ELSE 0 END)  AS "GRP4_META_MD_PRODUCT_BPCARE",
+    SUM(CASE WHEN product_category = 'Liver Care Juice' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_LIVERCARE",
+    SUM(CASE WHEN product_category = 'Shatavari' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_SHATAVARI",
+    SUM(CASE WHEN product_category = 'Others' THEN spend ELSE 0 END) AS "GRP4_META_MD_PRODUCT_OTHERS",
+
+    SUM(spend) AS "META_MD_ALL"
+
+FROM mapped
+GROUP BY 1,2
+);
 
 /*-------------------------------------------------------------------------*/
 -- 3. AMAZON SPENDS TABLE (AMAZON ADS TABLE) GRP5
--- DATE:- 20TH JAN 2025 TO 31ST MARCH 2026
  
-CREATE TABLE kapiva_mrd.kapiva_amazon_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_amazon_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT
         campaign_date::date AS "date",
         total_cost AS spend,
         campaign_name
-    FROM kapiva_other_ads.kapiva_amazon_ads_20jan2025_mar2026 kaajm  
+    FROM kapiva_other_ads.kapiva_amazon_ads_20jan2025_mar2026 kaajm 
+    
+    UNION ALL
+
+    SELECT
+        kaas.campaign_date::date AS "date",
+        kaas.spend AS spend,
+        kaas.campaign_name
+    FROM kapiva_other_ads.kapiva_amazon_ads_spend kaas
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30'
 ),
 
 mapped AS (
@@ -288,80 +350,99 @@ ORDER BY "date"
 
 ); 
  
- 
+
+
 /*-------------------------------------------------------------------------*/
 -- 4. BLINKIT SPENDS TABLE GRP6
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-CREATE TABLE kapiva_mrd.kapiva_blinkit_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_blinkit_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
-    SELECT 
-        campaign_date AS "Date",
+    SELECT
+        campaign_date::date AS "Date",
         LOWER(campaign_name) AS campaign_name,
-
-CASE 
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%hyderabad%','%andhra%','%telangana%']) THEN 'APT'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%mumbai%','%pune%','%maharashtra%','%goa%']) THEN 'Maha'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%bangalore%','%bengaluru%','%karnataka%']) THEN 'Karnataka'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%delhi%','%gurugram%','%gurgaon%','%noida%','%meerut%','%faridabad%','%lucknow%','%kanpur%','%uttar pradesh%','%uttarakhand%','%haryana%']) THEN 'Delhi_UP_H'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%chennai%','%tamil nadu%','%puducherry%']) THEN 'Tamil_Nadu'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%ahd%','%ahmedabad%','%gujarat%']) THEN 'Gujarat'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%kolkata%','%west bengal%']) THEN 'West_Bengal'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%chandigarh%','%ludhiana%','%punjab%','%himachal%','%jammu%','%kashmir%']) THEN 'PB_HP_JK'
-    WHEN LOWER(campaign_name) ILIKE ANY (ARRAY['%rajasthan%','%jaipur%']) THEN 'Rajasthan'
-END AS "Geo",
-
-        CASE
-            WHEN campaign_name ILIKE '%dia free%' THEN 'Dia Free'
-            WHEN campaign_name ILIKE '%shilajit gold%' THEN 'Shilajit Gold'
-            WHEN campaign_name ILIKE '%shilajit%' THEN 'Himalaya Shilajit'
-            WHEN campaign_name ILIKE '%cholest fit%' THEN 'Cholest Fit'
-            WHEN campaign_name ILIKE '%bp care%' THEN 'BP Care'
-            WHEN campaign_name ILIKE '%liver care%' THEN 'Liver Care Juice'
-            WHEN campaign_name ILIKE '%shatavari%' THEN 'Shatavari'
-            ELSE 'Others'
-        END AS product_category,
         estimated_budget_consumed AS spend
     FROM kapiva_other_ads.kapiva_blinkit_ads_2025_mar2026
-    WHERE campaign_date BETWEEN '2025-01-01' AND '2026-03-31'
-    AND campaign_name NOT ILIKE ANY (ARRAY['%India%', '%tier1%','%tier 1%','%tier2%','%tier 2%','%pan india%','%pan%','%roc%','%rest of the cities%','%brand booster%','%Shilajit - Category - All%'])
- 
+    WHERE campaign_date::date BETWEEN '2025-01-01' AND '2026-03-31'
+
+    UNION ALL
+
+    SELECT
+        campaign_date::date AS "Date",
+        LOWER(campaign_name) AS campaign_name,
+        spend
+    FROM kapiva_other_ads.kapiva_metabase_blinkit_ads
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30'
+
+),
+
+mapped AS (
+    SELECT
+        "Date",
+        spend,
+
+        -- GEO MAPPING 
+        CASE
+            WHEN campaign_name ILIKE ANY (ARRAY['%hyderabad%','%hyd%','%andhra%','%telangana%']) THEN 'APT'
+            WHEN campaign_name ILIKE ANY (ARRAY['%mumbai%','%pune%','%maharashtra%','%goa%']) THEN 'Maha'
+            WHEN campaign_name ILIKE ANY (ARRAY['%bangalore%','%bengaluru%','%karnataka%']) THEN 'Karnataka'
+            WHEN campaign_name ILIKE ANY (ARRAY['%delhi%','%gurugram%','%gurgaon%','%noida%','%meerut%','%faridabad%','%lucknow%','%kanpur%','%uttar pradesh%','%uttarakhand%','%haryana%']) THEN 'Delhi_UP_H'
+            WHEN campaign_name ILIKE ANY (ARRAY['%chennai%','%tamil nadu%','%puducherry%']) THEN 'Tamil_Nadu'
+            WHEN campaign_name ILIKE ANY (ARRAY['%ahd%','%ahmedabad%','%gujarat%']) THEN 'Gujarat'
+            WHEN campaign_name ILIKE ANY (ARRAY['%kol%','%kolkata%','%west bengal%']) THEN 'West_Bengal'
+            WHEN campaign_name ILIKE ANY (ARRAY['%chandigarh%','%ludhiana%','%punjab%','%himachal%','%jammu%','%kashmir%']) THEN 'PB_HP_JK'
+            WHEN campaign_name ILIKE ANY (ARRAY['%rajasthan%','%jaipur%']) THEN 'Rajasthan'
+        END AS "Geo",
+
+        --- PRODUCT MAPPING
+        CASE
+            WHEN campaign_name ILIKE ANY (ARRAY['%dia free%','%diafree%','%karela jamun%']) THEN 'Dia Free'
+            WHEN campaign_name ILIKE ANY (ARRAY['%shilajit gold%','%shilajitgold%']) THEN 'Shilajit Gold'
+            WHEN campaign_name ILIKE ANY (ARRAY['%energy shilajit%','%himalayan shilajit%','%himalaya shilajit%','%shilajit capsules%','%shilajit%']) THEN 'Himalaya Shilajit'
+            WHEN campaign_name ILIKE ANY (ARRAY['%cholest fit%','%cholestfit%','%cholest-fit%']) THEN 'Cholest Fit'
+            WHEN campaign_name ILIKE ANY (ARRAY['%bp care%','%bpcare%','%bp-care%']) THEN 'BP Care'
+            WHEN campaign_name ILIKE ANY (ARRAY['%liver care%','%livercare%','%liver-care%','%liver detox%']) THEN 'Liver Care Juice'
+            WHEN campaign_name ILIKE '%shatavari%' THEN 'Shatavari'
+            ELSE 'Others'
+        END AS product_category
+    FROM base
+
+    WHERE campaign_name NOT ILIKE ANY (
+        ARRAY[
+            '%india%',
+            '%pan india%',
+            '%pan-india%',
+            '%all india%',
+            '%tier1%',
+            '%tier 1%',
+            '%tier2%',
+            '%tier 2%',
+            '%roc%',
+            '%rest of the cities%',
+            '%brand booster%',
+            '%shilajit - category - all%'])
 ),
 
 aggregated AS (
     SELECT
         "Date",
         "Geo",
-
-        SUM(CASE WHEN product_category = 'Others' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_OTHERS"
-
-    FROM base
+        SUM(CASE WHEN product_category='Others' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_OTHERS"      
+    FROM mapped
     WHERE "Geo" IS NOT NULL
-    GROUP BY "Date", "Geo"
+    GROUP BY "Date","Geo"
 )
 
 SELECT *
 FROM aggregated
-ORDER BY "Date", "Geo"
-
+ORDER BY "Date","Geo"
 );
-
-
-
-
-SELECT "Geo", ROUND(SUM("BLINKIT_MD_ALL")) FROM kapiva_mrd.kapiva_blinkit_spends_1stjan2025_31stmarch2026 kbsss
-GROUP BY 1 ORDER BY 2 DESC;
-
-SELECT ROUND(SUM("BLINKIT_MD_ALL")) FROM kapiva_mrd.kapiva_blinkit_spends_1stjan2025_31stmarch2026 kbsss
-GROUP BY 1 ORDER BY 2 DESC;
 
 
 /*-------------------------------------------------------------------------*/
 -- 5. CRM-AFFILIATE-DOCT-HCT SPENDS TABLE (GRP7,GRP8,GRP9,GRP10)
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-CREATE TABLE kapiva_mrd.kapiva_crm_aff_doc_hct_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_crm_aff_doc_hct_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT
@@ -373,6 +454,19 @@ WITH base AS (
         universal_product_name AS product_name
     FROM kapiva_other_ads.kapiva_crm_aff_doc_hct_spends kcadhs 
     WHERE campaign_date BETWEEN '2025-01-01' AND '2026-03-31'
+    
+    UNION ALL
+
+    SELECT
+        campaign_date::date AS "date",
+        aff_spend::NUMERIC AS affiliate_spends,
+        crm_spend::NUMERIC AS crm_spends,
+        doc_spend::NUMERIC AS doctors_spends,
+        hct_spend::NUMERIC AS hct_spends,
+        universal_product_name AS product_name
+    FROM kapiva_other_ads.kapiva_metabase_crm_aff_doc_hct_ads kmcadha 
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30'    
+    
 ),
 
 mapped AS (
@@ -456,10 +550,8 @@ ORDER BY "date"
 
 /*-------------------------------------------------------------------------*/
 -- 6. FLIPKART SPENDS TABLE GRP11
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
  
- 
-CREATE TABLE kapiva_mrd.kapiva_flipkart_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_flipkart_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT
@@ -467,6 +559,16 @@ WITH base AS (
         spend,
         campaign_name
     FROM kapiva_other_ads.kapiva_flipkart_ads_jan2025_mar2026 kfajm 
+    
+    UNION ALL
+
+    SELECT
+        campaign_date::date AS "date",
+        spend,
+        campaign_name
+    FROM kapiva_other_ads.kapiva_metabase_flipkart_ads kmfa 
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30'  
+      
 ),
 
 mapped AS (
@@ -514,9 +616,8 @@ ORDER BY "date"
  
 /*-------------------------------------------------------------------------*/
 -- 7. INFLUENCERS SPENDS TABLE GRP12
--- DATE:- 2ND JAN 2025 TO 31ST MARCH 2026
  
-CREATE TABLE kapiva_mrd.kapiva_influencer_spends_2ndjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_influencer_spends_2ndjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT
@@ -524,6 +625,15 @@ WITH base AS (
         cost AS spend,
         product
     FROM kapiva_other_ads.kapiva_influencer_spends_2025_mar2026 kism 
+    
+    UNION ALL
+
+    SELECT
+        campaign_date::date AS "date",
+        cost AS spend,
+        product
+    FROM kapiva_other_ads.kapiva_metabase_influencer_ads kmia 
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30' 
 ),
 
 mapped AS (
@@ -567,33 +677,76 @@ ORDER BY "date"
 ); 
  
 /*-------------------------------------------------------------------------*/
--- 8. INSTAMART SPENDS TABLE  GRP 13
--- DATE:- 2ND JAN 2025 TO 31ST MARCH 2026
+-- 8. INSTAMART SPENDS TABLE  (GRP 13)
 
-
-CREATE TABLE kapiva_mrd.kapiva_instamart_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_instamart_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
 
     SELECT
-        campaign_date AS "date",
+        campaign_date::date AS "date",
         total_budget_burnt AS spend,
-        product_name
+        product_name,
+        keyword,
+        campaign_name
     FROM kapiva_other_ads.kapiva_instamart_spends_2025_mar2026
+    WHERE campaign_date::date BETWEEN '2025-01-01' AND '2026-03-31'
+
+    UNION ALL
+
+    SELECT
+        campaign_date::date AS "date",
+        spend,
+        product_name,
+        keyword,
+        campaign_name
+    FROM kapiva_other_ads.kapiva_metabase_instamart_ads kmia
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30'
 
 ),
 
 mapped AS (
+
     SELECT
         "date",
         spend,
 
         CASE
-            WHEN COALESCE(product_name,'') ILIKE '%DIA FREE%' THEN 'DIAFREE'
-            WHEN COALESCE(product_name,'') ILIKE '%SHILAJIT GOLD%' THEN 'SHILAJITGOLD'
-            WHEN COALESCE(product_name,'') ILIKE '%ENERGY%' OR COALESCE(product_name,'') ILIKE '%HIMALAYAN SHILAJIT%' OR COALESCE(product_name,'') ILIKE '%HIMALAYA SHILAJIT%' OR COALESCE(product_name,'') ILIKE '%SHILAJIT%' THEN 'HIMALAYASHILAJIT'
-            WHEN COALESCE(product_name,'') ILIKE '%BP CARE%' THEN 'BPCARE'
+
+            WHEN CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%dia free%' 
+              OR CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%diafree%'
+              OR CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%karela jamun%'
+              OR CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%sugar free juice%'
+            THEN 'DIAFREE'
+
+            WHEN CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%shilajit gold%'
+            THEN 'SHILAJITGOLD'
+
+            WHEN CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%himalayan shilajit%'
+              OR CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%himalaya shilajit%'
+              OR CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%shilajit energy%'
+              OR (
+                    CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%shilajit%'
+                    AND CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) NOT ILIKE '%shilajit gold%'
+                 )
+            THEN 'HIMALAYASHILAJIT'
+
+            WHEN CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%cholest%'
+            THEN 'CHOLEST'
+
+            WHEN CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%bp care%'
+              OR CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%bp%'
+            THEN 'BPCARE'
+
+            WHEN CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%liver%'
+            THEN 'LIVER'
+
+            WHEN CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%shatavari%'
+              OR CONCAT_WS(' ',COALESCE(product_name,''),COALESCE(keyword,''),COALESCE(campaign_name,'')) ILIKE '%perf max%'
+            THEN 'SHATAVARI'
+
             ELSE 'OTHERS'
+
         END AS product_mapping
 
     FROM base
@@ -603,17 +756,22 @@ mapped AS (
 aggregated AS (
 
     SELECT
+
         "date",
 
-        SUM(CASE WHEN product_mapping = 'DIAFREE' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_DIAFREE_NATIONAL",
-        SUM(CASE WHEN product_mapping = 'SHILAJITGOLD' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_SHILAJITGOLD_NATIONAL",
-        SUM(CASE WHEN product_mapping = 'HIMALAYASHILAJIT' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_HIMALAYASHILAJIT_NATIONAL",
-        SUM(CASE WHEN product_mapping = 'BPCARE' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_BPCARE_NATIONAL",
-        SUM(CASE WHEN product_mapping = 'OTHERS' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_OTHERS_NATIONAL",
+        SUM(CASE WHEN product_mapping='DIAFREE' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_DIAFREE_NATIONAL",
+        SUM(CASE WHEN product_mapping='SHILAJITGOLD' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_SHILAJITGOLD_NATIONAL",
+        SUM(CASE WHEN product_mapping='HIMALAYASHILAJIT' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_HIMALAYASHILAJIT_NATIONAL",
+        SUM(CASE WHEN product_mapping='CHOLEST' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_CHOLEST_NATIONAL",
+        SUM(CASE WHEN product_mapping='BPCARE' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_BPCARE_NATIONAL",
+        SUM(CASE WHEN product_mapping='LIVER' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_LIVER_NATIONAL",
+        SUM(CASE WHEN product_mapping='SHATAVARI' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_SHATAVARI_NATIONAL",
+        SUM(CASE WHEN product_mapping='OTHERS' THEN spend ELSE 0 END) AS "GRP13_INSTAMART_MD_OTHERS_NATIONAL",
         SUM(spend) AS "INSTAMART_MD_ALL_NATIONAL"
 
     FROM mapped
     GROUP BY "date"
+
 )
 
 SELECT *
@@ -621,12 +779,12 @@ FROM aggregated
 ORDER BY "date"
 
 );
- 
+
+
 /*-------------------------------------------------------------------------*/
 -- 9. ZEPTO SPENDS TABLE  GRP14
--- DATE:- 2ND JAN 2025 TO 31ST MARCH 2026 
  
-CREATE TABLE kapiva_mrd.kapiva_zepto_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_zepto_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT
@@ -634,6 +792,15 @@ WITH base AS (
         spends AS spend,
         universal_product_name
     FROM kapiva_other_ads.kapiva_zepto_spends_2025_mar2026
+    
+    UNION ALL
+
+    SELECT
+        campaign_date::date AS "date",
+        spend,
+        product_name
+    FROM kapiva_other_ads.kapiva_metabase_zepto_ads kmza 
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30'  
 
 ),
 
@@ -682,7 +849,6 @@ ORDER BY "date"
  
 /*-------------------------------------------------------------------------*/
 -- 10. OFFLINE SPENDS TABLE GRP 15
--- DATE:- 1ST FEB 2025 TO 31ST AUG 2025
 
 CREATE TABLE kapiva_mrd.kapiva_offline_spends_feb2025_aug2025 AS (
 
@@ -738,10 +904,8 @@ ORDER BY "date", "geo"
 
 /*-------------------------------------------------------------------------*/
 -- 11. AMAZON MARKETPLACE ORDERS TABLE  GRP 16
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-
-CREATE TABLE kapiva_mrd.kapiva_amazon_orders_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_amazon_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT 
@@ -750,7 +914,7 @@ WITH base AS (
         product_name AS product,
         quantity AS orders
     FROM kapiva_orders_mmm.kapiva_amazon_orders
-    WHERE ship_country = 'IN' AND order_date BETWEEN '2025-01-01' AND '2026-03-31'
+    WHERE ship_country = 'IN' AND order_date BETWEEN '2025-01-01' AND '2026-04-30'
     AND order_status = 'Shipped' AND item_price > 0
 ),
 
@@ -833,18 +997,16 @@ ORDER BY "date", "geo"
 
 /*-------------------------------------------------------------------------*/
 -- 12. AMAZON VENDORS MARKETPLACE ORDERS TABLE  GRP 17
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-
-CREATE TABLE kapiva_mrd.kapiva_amazon_vendors_orders_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_amazon_vendors_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT 
         order_date::date AS "date",
         product_title AS product,
         ordered_units AS orders
-    FROM kapiva_orders_mmm.kapiva_amazon_vendor_jan2025_march2026 kavjm 
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31' AND ordered_revenue > 0
+    FROM kapiva_orders_mmm.kapiva_amazon_vendor kavjm 
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30' AND ordered_revenue > 0
 ),
 
 mapped AS (
@@ -894,9 +1056,8 @@ ORDER BY "date"
 
 /*-------------------------------------------------------------------------*/
 -- 13. BLINKIT, ZEPTO, INSTAMART MARKETPLACE ORDERS TABLE  (GRP 18, GRP 19, GRP 20, GRP21)
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-CREATE TABLE kapiva_mrd.kapiva_blinkit_zepto_instamart_orders_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_blinkit_zepto_instamart_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT 
@@ -905,8 +1066,8 @@ WITH base AS (
         channel_name,
         product_title AS product,
         quantity
-    FROM kapiva_orders_mmm.kapiva_blinkit_zepto_instamart_orders_jan2025_march2026
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31' AND gross_sale_value > 0
+    FROM kapiva_orders_mmm.kapiva_blinkit_zepto_instamart_orders
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30' AND gross_sale_value > 0
 ),
 
 mapped AS (
@@ -1012,6 +1173,7 @@ SUM(quantity) AS "BLINKIT_INSTAMART_ZEPTO_Y_PRODUCT_ALL"
 
 SELECT *
 FROM aggregated
+WHERE "geo" IS NOT NULL
 ORDER BY "date", "geo"
 );
 
@@ -1019,10 +1181,8 @@ ORDER BY "date", "geo"
 
 /*-------------------------------------------------------------------------*/
 -- 14. FLIPKART MARKETPLACE ORDERS TABLE  GRP 22
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-
-CREATE TABLE kapiva_mrd.kapiva_flipkart_orders_1stjan2025_31stmar2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_flipkart_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT 
@@ -1030,8 +1190,8 @@ WITH base AS (
         TRIM(delivery_state) AS geo,
         universal_product_name AS product,
         item_quantity AS orders
-    FROM kapiva_orders_mmm.kapiva_flipkart_orders_jan2025_mar2026
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31'
+    FROM kapiva_orders_mmm.kapiva_flipkart_orders
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
     AND price_before_discount > 0 AND event_sub_type = 'Sale'
 ),
 
@@ -1102,10 +1262,8 @@ ORDER BY "date", "geo"
 
 /*-------------------------------------------------------------------------*/
 -- 15. FLIPKART MARKETPLACE ALPHA ORDERS TABLE  GRP 23
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-
-CREATE TABLE kapiva_mrd.kapiva_flipkart_alpha_orders_1stjan2025_31stmar2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_flipkart_alpha_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT 
@@ -1113,7 +1271,7 @@ WITH base AS (
         product_name AS product,
         net_quantity AS orders
     FROM kapiva_orders_mmm.kapiva_flipkart_alpha_orders kfao 
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31'
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
 ),
 
 mapped AS (
@@ -1163,10 +1321,8 @@ ORDER BY "date"
 
 /*-------------------------------------------------------------------------*/
 -- 16. D2C ORDERS TABLE (GRP 24,25,26,27)
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-
-CREATE TABLE kapiva_mrd.kapiva_d2c_orders_1stjan2025_31stmar2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_d2c_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT 
@@ -1177,8 +1333,9 @@ WITH base AS (
         gross_value,
         orders
     FROM kapiva_orders_mmm.kapiva_d2c_orders
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31'
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
       AND order_status = 'DELIVERED'
+   
 ),
 
 mapped AS (
@@ -1282,10 +1439,8 @@ ORDER BY "date", "geo"
 
 /*-------------------------------------------------------------------------*/
 -- 17. OFFLINE ORDERS TABLE GRP 32
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-
-CREATE TABLE kapiva_mrd.kapiva_offline_orders_1stjan2025_31stmar2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_offline_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT 
@@ -1293,8 +1448,8 @@ WITH base AS (
         state AS "geo",
         products,
         qty_unit AS orders
-    FROM kapiva_orders_mmm.kapiva_offline_orders_2025_mar2026
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31'
+    FROM kapiva_orders_mmm.kapiva_offline_orders
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
     AND price!=0
 ),
 
@@ -1306,7 +1461,7 @@ mapped AS (
 		CASE
 			WHEN geo IN ('Karnataka','KARNATAKA','Karnataka-Bangalore','Rest of Karnataka') THEN 'Karnataka'
             WHEN geo IN ('Delhi','DELHI','Delhi Ncr','UTTARAKHAND','Uttarakhand','Uttrakhand','Haryana','HARYANA','हरियाणा','Uttar Pradesh','UTTAR PRADESH','UttarPradesh','Lucknow-UP') THEN 'Delhi_UP_H' 
-            WHEN geo IN ('Punjab','PUNJAB','Himachal Pradesh','HIMACHAL PRADESH','Jammu & Kashmir','Jammu and Kashmir','jammu & Kashmir','JAMMU AND KASHMIR','Chandigarh','Chandhigrah','CHANDIGARH') THEN 'PB_HP_JK'
+            WHEN geo IN ('Punjab','PUNJAB','Himachal Pradesh','HIMACHAL PRADESH','Jammu & Kashmir','Jammu and Kashmir','jammu & Kashmir','JAMMU & KASHMIR','JAMMU AND KASHMIR','Chandigarh','Chandhigrah','CHANDIGARH') THEN 'PB_HP_JK'
             WHEN geo IN ('Tamil Nadu','TAMIL NADU','Tamilnadu','PUDUCHERRY','Puducherry') THEN 'Tamil_Nadu' 
             WHEN geo IN ('Gujarat','GUJARAT','Dadra and Nagar Haveli','DADRA AND NAGAR HAVELI','Dadra And Nagar Haveli And Daman And Diu','DAMAN AND DIU') THEN 'Gujarat' 
             WHEN geo IN ('West Bengal','WEST BENGAL','West Bengal - Kolkata') THEN 'West_Bengal'
@@ -1361,284 +1516,87 @@ SUM(orders) AS "OFFLINE_Y_ALL"
 
 SELECT *
 FROM aggregated
+WHERE "geo" IS NOT NULL
 ORDER BY "date", "geo"
+
 );
 
 
 
 /*-------------------------------------------------------------------------*/
 -- 18. BLINKIT NATIONAL TABLE GRP 33
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-
-CREATE TABLE kapiva_mrd.kapiva_blinkit_national_spends_1stjan2025_31stmarch2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_blinkit_national_spends_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
     SELECT
-        campaign_date AS "Date",
-
-        CASE
-            WHEN campaign_name ILIKE '%dia free%' OR campaign_name ILIKE '%dia%' THEN 'Dia Free'
-            WHEN campaign_name ILIKE '%shilajit gold%' THEN 'Shilajit Gold'
-            WHEN campaign_name ILIKE '%shilajit%' OR campaign_name ILIKE '%himalayan%' OR campaign_name ILIKE '%energy%' THEN 'Himalaya Shilajit'
-            WHEN campaign_name ILIKE '%bp care%' THEN 'BP Care'
-            WHEN campaign_name ILIKE '%cholest fit%' THEN 'Cholest Fit'
-            WHEN campaign_name ILIKE '%shatavari%' THEN 'Shatavari'
-            WHEN campaign_name ILIKE '%liver care%' OR campaign_name ILIKE '%liver detox%' THEN 'Liver Care Juice'
-            ELSE 'Others'
-        END AS product_category,
-        
-case
-	when campaign_name ilike '%faridabad%' and campaign_name ilike '%meerut%' then 'haryana'
-	when campaign_name ilike '%bangalore%' or campaign_name ilike '%bengaluru%' then 'karnataka'
-	when campaign_name ilike '%delhi%' then 'delhi'
-	when campaign_name ilike '%faridabad%' then 'haryana'
-	when campaign_name ilike '%gurugram%' then 'delhi'
-	when campaign_name ilike '%hyderabad%' then 'andhra pradesh'
-	when campaign_name ilike '%jaipur%' then 'rajasthan'
-	when campaign_name ilike '%kolkata%' then 'west bengal'
-	when campaign_name ilike '%lucknow%' or campaign_name ilike '%kanpur%' or campaign_name ilike '%meerut%' then 'uttar pradesh'
-	when campaign_name ilike '%mumbai%' then 'maharashtra'
-	when campaign_name ilike '%pune%' then 'maharashtra'
-	when campaign_name ilike '%noida%' then 'delhi'
-	when campaign_name ilike '%chandigarh%' or campaign_name ilike '%ludhiana%' then 'punjab'
-	when campaign_name ilike '%chennai%' then 'tamil nadu'
-	else 'India'
-END AS "geo",
+        campaign_date::date AS "Date",
+        LOWER(campaign_name) AS campaign_name,
         estimated_budget_consumed AS spend
     FROM kapiva_other_ads.kapiva_blinkit_ads_2025_mar2026
-    WHERE campaign_date BETWEEN '2025-01-01' AND '2026-03-31'
+    WHERE campaign_date::date BETWEEN '2025-01-01' AND '2026-03-31'
+
+    UNION ALL
+
+    SELECT
+        campaign_date::date AS "Date",
+        LOWER(campaign_name) AS campaign_name,
+        spend
+    FROM kapiva_other_ads.kapiva_metabase_blinkit_ads
+    WHERE campaign_date::date BETWEEN '2026-04-01' AND '2026-04-30'
+
 ),
 
-final AS (
+mapped AS (
     SELECT
         "Date",
-
-        SUM(CASE WHEN product_category = 'Dia Free' AND "geo"= 'India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_DIAFREE_NATIONAL",
-        SUM(CASE WHEN product_category = 'Shilajit Gold' AND "geo"= 'India'  THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_SHILAJITGOLD_NATIONAL",
-        SUM(CASE WHEN product_category = 'Himalaya Shilajit' AND "geo"= 'India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_HIMALAYASHILAJIT_NATIONAL",
-        SUM(CASE WHEN product_category = 'BP Care' AND "geo"= 'India'  THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_BPCARE_NATIONAL",
-        SUM(CASE WHEN product_category = 'Cholest Fit' AND "geo"= 'India'  THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_CHOLESTFIT_NATIONAL",
-        SUM(CASE WHEN product_category = 'Shatavari' AND "geo"= 'India'  THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_SHATAVARI_NATIONAL",
-        SUM(CASE WHEN product_category = 'Liver Care Juice' AND "geo"= 'India'  THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_LIVERCARE_NATIONAL",
-        SUM(CASE WHEN product_category = 'Others' AND "geo"= 'India'  THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_OTHERS_NATIONAL",
-
-        SUM(CASE WHEN "geo"= 'India' THEN spend ELSE 0 END) AS "BLINKIT_MD_ALL_NATIONAL"
-
-    FROM base
-    GROUP BY "Date"
-)
-
-SELECT *
-FROM final
-ORDER BY "Date"
-
-);
-
-
-CREATE TABLE kapiva_mrd.kapiva_blinkit_national_spends_1stjan2025_31stmarch2026 AS (
-
-WITH base AS (
-
-    SELECT
-        campaign_date AS "Date",
+        spend,
 
         /* ---------------- PRODUCT MAPPING ---------------- */
-CASE
+        CASE
+            WHEN campaign_name ILIKE ANY (ARRAY['%dia free%','%diafree%','%karela jamun%']) THEN 'Dia Free'
+            WHEN campaign_name ILIKE ANY (ARRAY['%shilajit gold%','%shilajitgold%']) THEN 'Shilajit Gold'
+            WHEN campaign_name ILIKE ANY (ARRAY['%energy shilajit%','%himalayan shilajit%','%himalaya shilajit%','%shilajit capsules%','%shilajit%']) THEN 'Himalaya Shilajit'
+            WHEN campaign_name ILIKE ANY (ARRAY['%cholest fit%','%cholestfit%','%cholest-fit%']) THEN 'Cholest Fit'
+            WHEN campaign_name ILIKE ANY (ARRAY['%bp care%','%bpcare%','%bp-care%']) THEN 'BP Care'
+            WHEN campaign_name ILIKE ANY (ARRAY['%liver care%','%livercare%','%liver-care%','%liver detox%']) THEN 'Liver Care Juice'
+            WHEN campaign_name ILIKE '%shatavari%' THEN 'Shatavari'
+            ELSE 'Others'
+        END AS product_category,
 
-    /* ---------- DIA FREE ---------- */
-    WHEN LOWER(campaign_name) LIKE '%dia free%'
-        THEN 'Dia Free'
-
-    /* ---------- SHILAJIT GOLD ---------- */
-    WHEN LOWER(campaign_name) LIKE '%shilajit gold %'
-      OR LOWER(campaign_name) LIKE '%shilajitgold%'
-        THEN 'Shilajit Gold'
-
-    /* ---------- BP CARE ---------- */
-    WHEN LOWER(campaign_name) LIKE '%bp care-%'
-      OR LOWER(campaign_name) LIKE '%bpcare%'
-      OR LOWER(campaign_name) LIKE '%bp-care%'
-        THEN 'BP Care'
-
-    /* ---------- CHOLEST FIT ---------- */
-    WHEN LOWER(campaign_name) LIKE '%cholest fit %'
-      OR LOWER(campaign_name) LIKE '%cholestfit%'
-      OR LOWER(campaign_name) LIKE '%cholest-fit%'
-        THEN 'Cholest Fit'
-
-    /* ---------- SHATAVARI ---------- */
-    WHEN LOWER(campaign_name) LIKE '%shatavari%'
-        THEN 'Shatavari'
-
-    /* ---------- LIVER CARE ---------- */
-    WHEN LOWER(campaign_name) LIKE '%liver care-%'
-      OR LOWER(campaign_name) LIKE '%livercare%'
-      OR LOWER(campaign_name) LIKE '%liver-care%'
-      OR LOWER(campaign_name) LIKE '%liver detox%'
-        THEN 'Liver Care Juice'
-
-    /* ---------- HIMALAYA SHILAJIT ---------- */
-    WHEN LOWER(campaign_name) LIKE '%shilajit%'
-      OR LOWER(campaign_name) LIKE '%himalayan%'
-      OR LOWER(campaign_name) LIKE '%energy%'
-        THEN 'Himalaya Shilajit'
-
-    ELSE 'Others'
-
-END AS product_category,
-
-        /* ---------------- GEO MAPPING ---------------- */
-        /* PAN INDIA SHOULD ALWAYS TAKE PRIORITY */
-
-CASE
-
-    WHEN LOWER(campaign_name) LIKE '%pan india%'
-      OR LOWER(campaign_name) LIKE '%pan-india%'
-      OR LOWER(campaign_name) LIKE '%all india%'
-        THEN 'India'
-
-    WHEN LOWER(campaign_name) LIKE '%bangalore%'
-      OR LOWER(campaign_name) LIKE '%bengaluru%'
-        THEN 'karnataka'
-
-    WHEN LOWER(campaign_name) LIKE '%delhi%'
-      OR LOWER(campaign_name) LIKE '%gurugram%'
-      OR LOWER(campaign_name) LIKE '%gurgaon%'
-      OR LOWER(campaign_name) LIKE '%noida%'
-        THEN 'delhi'
-
-    WHEN LOWER(campaign_name) LIKE '%faridabad%'
-        THEN 'haryana'
-
-    WHEN LOWER(campaign_name) LIKE '%hyderabad%'
-        THEN 'andhra pradesh'
-
-    WHEN LOWER(campaign_name) LIKE '%jaipur%'
-        THEN 'rajasthan'
-
-    WHEN LOWER(campaign_name) LIKE '%kolkata%'
-        THEN 'west bengal'
-
-    WHEN LOWER(campaign_name) LIKE '%lucknow%'
-      OR LOWER(campaign_name) LIKE '%kanpur%'
-      OR LOWER(campaign_name) LIKE '%meerut%'
-        THEN 'uttar pradesh'
-
-    WHEN LOWER(campaign_name) LIKE '%mumbai%'
-      OR LOWER(campaign_name) LIKE '%pune%'
-        THEN 'maharashtra'
-
-    WHEN LOWER(campaign_name) LIKE '%chandigarh%'
-      OR LOWER(campaign_name) LIKE '%ludhiana%'
-        THEN 'punjab'
-
-    WHEN LOWER(campaign_name) LIKE '%chennai%'
-        THEN 'tamil nadu'
-
-    ELSE 'India'
-
-END AS "geo",
-
-        estimated_budget_consumed AS spend
-
-    FROM kapiva_other_ads.kapiva_blinkit_ads_2025_mar2026
-
-    WHERE campaign_date BETWEEN '2025-01-01' AND '2026-03-31'
+        /* ---------------- NATIONAL GEO ---------------- */
+        CASE
+    		WHEN LOWER(campaign_name) LIKE '%pan india%' OR LOWER(campaign_name) LIKE '%pan-india%' OR LOWER(campaign_name) LIKE '%all india%' THEN 'India'
+    		WHEN LOWER(campaign_name) LIKE '%bangalore%' OR LOWER(campaign_name) LIKE '%bengaluru%' THEN 'karnataka'
+    		WHEN LOWER(campaign_name) LIKE '%delhi%' OR LOWER(campaign_name) LIKE '%gurugram%' OR LOWER(campaign_name) LIKE '%gurgaon%' OR LOWER(campaign_name) LIKE '%noida%' THEN 'delhi'
+    		WHEN LOWER(campaign_name) LIKE '%faridabad%' THEN 'haryana'
+    		WHEN LOWER(campaign_name) LIKE '%hyderabad%' THEN 'andhra pradesh'
+    		WHEN LOWER(campaign_name) LIKE '%jaipur%' THEN 'rajasthan'
+    		WHEN LOWER(campaign_name) LIKE '%kolkata%' THEN 'west bengal'
+    		WHEN LOWER(campaign_name) LIKE '%lucknow%' OR LOWER(campaign_name) LIKE '%kanpur%' OR LOWER(campaign_name) LIKE '%meerut%' THEN 'uttar pradesh'
+    		WHEN LOWER(campaign_name) LIKE '%mumbai%' OR LOWER(campaign_name) LIKE '%pune%' THEN 'maharashtra'
+    		WHEN LOWER(campaign_name) LIKE '%chandigarh%' OR LOWER(campaign_name) LIKE '%ludhiana%' THEN 'punjab'
+    		WHEN LOWER(campaign_name) LIKE '%chennai%' THEN 'tamil nadu'
+    		ELSE 'India'
+		END AS "geo"
+    FROM base
 ),
 
 final AS (
-
     SELECT
-
         "Date",
+        SUM(CASE WHEN product_category='Dia Free' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_DIAFREE_NATIONAL",
+        SUM(CASE WHEN product_category='Shilajit Gold' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_SHILAJITGOLD_NATIONAL",
+        SUM(CASE WHEN product_category='Himalaya Shilajit' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_HIMALAYASHILAJIT_NATIONAL",
+        SUM(CASE WHEN product_category='Cholest Fit' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_CHOLESTFIT_NATIONAL",
+        SUM(CASE WHEN product_category='BP Care' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_BPCARE_NATIONAL",
+        SUM(CASE WHEN product_category='Liver Care Juice' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_LIVERCARE_NATIONAL",
+        SUM(CASE WHEN product_category='Shatavari' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_SHATAVARI_NATIONAL",
+        SUM(CASE WHEN product_category='Others' AND geo='India' THEN spend ELSE 0 END) AS "GRP6_BLINKIT_MD_OTHERS_NATIONAL",
 
-        /* ---------------- NATIONAL VARIABLES ---------------- */
+        SUM(CASE WHEN geo='India' THEN spend ELSE 0 END) AS "BLINKIT_MD_ALL_NATIONAL"
 
-        SUM(
-            CASE
-                WHEN product_category = 'Dia Free'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_DIAFREE_NATIONAL",
-
-        SUM(
-            CASE
-                WHEN product_category = 'Shilajit Gold'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_SHILAJITGOLD_NATIONAL",
-
-        SUM(
-            CASE
-                WHEN product_category = 'Himalaya Shilajit'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_HIMALAYASHILAJIT_NATIONAL",
-
-        SUM(
-            CASE
-                WHEN product_category = 'BP Care'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_BPCARE_NATIONAL",
-
-        SUM(
-            CASE
-                WHEN product_category = 'Cholest Fit'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_CHOLESTFIT_NATIONAL",
-
-        SUM(
-            CASE
-                WHEN product_category = 'Shatavari'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_SHATAVARI_NATIONAL",
-
-        SUM(
-            CASE
-                WHEN product_category = 'Liver Care Juice'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_LIVERCARE_NATIONAL",
-
-        SUM(
-            CASE
-                WHEN product_category = 'Others'
-                 AND "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "GRP6_BLINKIT_MD_OTHERS_NATIONAL",
-
-        /* ---------------- TOTAL NATIONAL ---------------- */
-
-        SUM(
-            CASE
-                WHEN "geo" = 'India'
-                THEN spend
-                ELSE 0
-            END
-        ) AS "BLINKIT_MD_ALL_NATIONAL"
-
-    FROM base
-
+    FROM mapped
     GROUP BY "Date"
 )
 
@@ -1647,11 +1605,13 @@ FROM final
 ORDER BY "Date"
 
 );
+
+
+
 /*-------------------------------------------------------------------------*/
 -- 19. D2C DISCOUNT % TABLE (GRP 33,34,35,36)
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
 
-CREATE TABLE kapiva_mrd.kapiva_d2c_discount_orders_1stjan2025_31stmar2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_d2c_discount_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
 
@@ -1666,7 +1626,7 @@ WITH base AS (
         orders
 
     FROM kapiva_orders_mmm.kapiva_d2c_orders
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31'
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
       AND order_status = 'DELIVERED'
 
 ),
@@ -1730,7 +1690,6 @@ aggregated AS (
         geo,
 
         /* ---------------- DISCOUNT % VARIABLES ---------------- */
-
         COALESCE(SUM(discount) FILTER (WHERE product_category='Dia Free' AND new_repeat='NEW')/NULLIF(SUM(mrp) FILTER (WHERE product_category='Dia Free' AND new_repeat='NEW'),0),0)*100 AS "GRP33_D2C_Y_DIAFREE_NEW_DISCOUNT_PCT",
         COALESCE(SUM(discount) FILTER (WHERE product_category='Dia Free' AND new_repeat='REPEAT')/NULLIF(SUM(mrp) FILTER (WHERE product_category='Dia Free' AND new_repeat='REPEAT'),0),0)*100 AS "GRP34_D2C_Y_DIAFREE_REPEAT_DISCOUNT_PCT",
         COALESCE(SUM(discount) FILTER (WHERE product_category='Dia Free')/NULLIF(SUM(mrp) FILTER (WHERE product_category='Dia Free'),0),0)*100 AS "GRP35_D2C_Y_DIAFREE_DISCOUNT_PCT",
@@ -1764,14 +1723,12 @@ aggregated AS (
         COALESCE(SUM(discount) FILTER (WHERE product_category='Others')/NULLIF(SUM(mrp) FILTER (WHERE product_category='Others'),0),0)*100 AS "GRP35_D2C_Y_OTHERS_DISCOUNT_PCT",
 
         /* ---------------- ALL DISCOUNT % ---------------- */
-
         COALESCE(SUM(discount) FILTER (WHERE new_repeat='NEW')/NULLIF(SUM(mrp) FILTER (WHERE new_repeat='NEW'),0),0)*100 AS "GRP36_D2C_Y_NEW_ALL_DISCOUNT_PCT",
         COALESCE(SUM(discount) FILTER (WHERE new_repeat='REPEAT')/NULLIF(SUM(mrp) FILTER (WHERE new_repeat='REPEAT'),0),0)*100 AS "GRP36_D2C_Y_REPEAT_ALL_DISCOUNT_PCT",
         COALESCE(SUM(discount)/NULLIF(SUM(mrp),0),0)*100 AS "D2C_Y_ALL_DISCOUNT_PCT"
 
     FROM cleaned
     GROUP BY 1,2
-
 )
 
 SELECT *
@@ -1782,148 +1739,147 @@ ORDER BY "date", geo
 
 
 
-/*-------------------------------------------------------------------------*/
--- 20. D2C PROMOTIONAL DISCOUNT % ORDER LEVEL TABLE (GRP 37,38,39,40)
--- DATE:- 1ST JAN 2025 TO 31ST MARCH 2026
-
-
-CREATE TABLE kapiva_mrd.kapiva_d2c_promo_pct_orders_1stjan2025_31stmar2026 AS (
-
-WITH base AS (
-
-    SELECT
-        order_id,
-        order_date AS "date",
-        state_name AS raw_geo,
-        universal_product_name,
-        new_repeat,
-        COALESCE(discount,0) AS discount,
-        COALESCE(net_revenue,0) AS net_revenue,
-        COALESCE(gross_value,0) AS gross_value
-
-    FROM kapiva_orders_mmm.kapiva_d2c_orders
-
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31'
-      AND order_status = 'DELIVERED'
-
-),
-
-mapped AS (
-
-    SELECT
-
-        order_id,
-        "date",
-
-        CASE
-            WHEN raw_geo IS NULL OR TRIM(raw_geo) = '' THEN 'IGNORE'
-            WHEN raw_geo = 'Karnataka' THEN 'Karnataka'
-            WHEN raw_geo IN ('Delhi','Uttarakhand','Haryana','Uttar Pradesh') THEN 'Delhi_UP_H'
-            WHEN raw_geo IN ('Punjab','Himachal Pradesh','Jammu & Kashmir','Chandigarh') THEN 'PB_HP_JK'
-            WHEN raw_geo IN ('Tamil Nadu','Pondicherry','Puducherry') THEN 'Tamil_Nadu'
-            WHEN raw_geo IN ('Gujarat','Dadra and Nagar Haveli','Dadra And Nagar Haveli','Daman Diu','Daman & Diu') THEN 'Gujarat'
-            WHEN raw_geo = 'West Bengal' THEN 'West_Bengal'
-            WHEN raw_geo = 'Rajasthan' THEN 'Rajasthan'
-            WHEN raw_geo = 'Kerala' THEN 'Kerala'
-            WHEN LOWER(raw_geo) IN ('orissa','odisha') THEN 'Odisha'
-            WHEN raw_geo IN ('Maharashtra','Goa') THEN 'Maha'
-            WHEN raw_geo IN ('TELANGANA','Telangana','Andhra Pradesh','ANDHRA PRADESH') THEN 'APT'
-            WHEN raw_geo IN ('Bihar','Jharkhand') THEN 'BiharJ'
-            WHEN raw_geo IN ('Madhya Pradesh','Chhattisgarh') THEN 'MP'
-            WHEN raw_geo IN ('Assam','Manipur','Arunachal Pradesh','Meghalaya','Nagaland','Tripura','Mizoram','Sikkim') THEN 'NE'
-            ELSE 'IGNORE'
-        END AS geo,
-
-        new_repeat,
-        universal_product_name,
-        discount,
-        gross_value,
-
-        /* ---------------- MRP ---------------- */
-        (COALESCE(gross_value,0) + COALESCE(discount,0)) AS mrp,
-
-        /* ---------------- PROMO TYPE ---------------- */
-
-        CASE
-            WHEN LOWER(universal_product_name) LIKE '%ghee%' AND COALESCE(gross_value,0) <= 2 THEN 'FREEGHEE'
-            WHEN LOWER(universal_product_name) LIKE '%kesar%' AND COALESCE(gross_value,0) <= 2 THEN 'FREEKESAR'
-            WHEN COALESCE(gross_value,0) <= 2
-                 AND (LOWER(universal_product_name) NOT LIKE '%ghee%'
-                 OR LOWER(universal_product_name) NOT LIKE '%kesar%') THEN 'OTHERPROMO'
-            ELSE NULL
-        END AS promo_type
-
-    FROM base
-
-),
-
-cleaned AS (
-
-    SELECT *
-    FROM mapped
-    WHERE geo <> 'IGNORE'
-
-),
-
-order_level AS (
-
-    SELECT
-
-        order_id,
-        "date",
-        geo,
-        new_repeat,
-
-        MAX(CASE WHEN promo_type = 'FREEGHEE' THEN 1 ELSE 0 END) AS freeghee_flag,
-        MAX(CASE WHEN promo_type = 'FREEKESAR' THEN 1 ELSE 0 END) AS freekesar_flag,
-        MAX(CASE WHEN promo_type = 'OTHERPROMO' THEN 1 ELSE 0 END) AS otherpromo_flag,
-
-        SUM(discount) AS order_discount,
-        SUM(mrp) AS order_mrp
-
-    FROM cleaned
-
-    GROUP BY 1,2,3,4
-
-),
-
-final AS (
-
-    SELECT
-
-        "date",
-        geo,
-
-        /* ---------------- FREEGHEE ---------------- */
-        COALESCE(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP37_D2C_FREEGHEE_NEW_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP38_D2C_FREEGHEE_REPEAT_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN freeghee_flag=1 THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freeghee_flag=1 THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP39_D2C_FREEGHEE_PROMO_PCT",
-
-        /* ---------------- FREEKESAR ---------------- */
-        COALESCE(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP37_D2C_FREEKESAR_NEW_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP38_D2C_FREEKESAR_REPEAT_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN freekesar_flag=1 THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freekesar_flag=1 THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP39_D2C_FREEKESAR_PROMO_PCT",
-
-        /* ---------------- OTHERPROMO ---------------- */
-        COALESCE(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP37_D2C_OTHERPROMO_NEW_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP38_D2C_OTHERPROMO_REPEAT_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN otherpromo_flag=1 THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN otherpromo_flag=1 THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP39_D2C_OTHERPROMO_PROMO_PCT",
-
-        /* ---------------- TOTAL PROMO ---------------- */
-        COALESCE(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP40_D2C_NEW_ALL_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP40_D2C_REPEAT_ALL_PROMO_PCT",
-        COALESCE(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) THEN order_mrp ELSE 0 END),0),0)*100 AS "D2C_ALL_PROMO_PCT"
-
-    FROM order_level
-    GROUP BY 1,2
-
-)
-
-SELECT *
-FROM final
-ORDER BY "date", geo
-
-);
+--/*-------------------------------------------------------------------------*/
+---- 20. D2C PROMOTIONAL DISCOUNT % ORDER LEVEL TABLE (GRP 37,38,39,40)
+--
+--
+--CREATE TABLE kapiva_mrd.kapiva_d2c_promo_pct_orders_1stjan2025_30thapril2026 AS (
+--
+--WITH base AS (
+--
+--    SELECT
+--        order_id,
+--        order_date AS "date",
+--        state_name AS raw_geo,
+--        universal_product_name,
+--        new_repeat,
+--        COALESCE(discount,0) AS discount,
+--        COALESCE(net_revenue,0) AS net_revenue,
+--        COALESCE(gross_value,0) AS gross_value
+--
+--    FROM kapiva_orders_mmm.kapiva_d2c_orders
+--
+--    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
+--      AND order_status = 'DELIVERED'
+--
+--),
+--
+--mapped AS (
+--
+--    SELECT
+--
+--        order_id,
+--        "date",
+--
+--        CASE
+--            WHEN raw_geo IS NULL OR TRIM(raw_geo) = '' THEN 'IGNORE'
+--            WHEN raw_geo = 'Karnataka' THEN 'Karnataka'
+--            WHEN raw_geo IN ('Delhi','Uttarakhand','Haryana','Uttar Pradesh') THEN 'Delhi_UP_H'
+--            WHEN raw_geo IN ('Punjab','Himachal Pradesh','Jammu & Kashmir','Chandigarh') THEN 'PB_HP_JK'
+--            WHEN raw_geo IN ('Tamil Nadu','Pondicherry','Puducherry') THEN 'Tamil_Nadu'
+--            WHEN raw_geo IN ('Gujarat','Dadra and Nagar Haveli','Dadra And Nagar Haveli','Daman Diu','Daman & Diu') THEN 'Gujarat'
+--            WHEN raw_geo = 'West Bengal' THEN 'West_Bengal'
+--            WHEN raw_geo = 'Rajasthan' THEN 'Rajasthan'
+--            WHEN raw_geo = 'Kerala' THEN 'Kerala'
+--            WHEN LOWER(raw_geo) IN ('orissa','odisha') THEN 'Odisha'
+--            WHEN raw_geo IN ('Maharashtra','Goa') THEN 'Maha'
+--            WHEN raw_geo IN ('TELANGANA','Telangana','Andhra Pradesh','ANDHRA PRADESH') THEN 'APT'
+--            WHEN raw_geo IN ('Bihar','Jharkhand') THEN 'BiharJ'
+--            WHEN raw_geo IN ('Madhya Pradesh','Chhattisgarh') THEN 'MP'
+--            WHEN raw_geo IN ('Assam','Manipur','Arunachal Pradesh','Meghalaya','Nagaland','Tripura','Mizoram','Sikkim') THEN 'NE'
+--            ELSE 'IGNORE'
+--        END AS geo,
+--
+--        new_repeat,
+--        universal_product_name,
+--        discount,
+--        gross_value,
+--
+--        /* ---------------- MRP ---------------- */
+--        (COALESCE(gross_value,0) + COALESCE(discount,0)) AS mrp,
+--
+--        /* ---------------- PROMO TYPE ---------------- */
+--
+--        CASE
+--            WHEN LOWER(universal_product_name) LIKE '%ghee%' AND COALESCE(gross_value,0) <= 2 THEN 'FREEGHEE'
+--            WHEN LOWER(universal_product_name) LIKE '%kesar%' AND COALESCE(gross_value,0) <= 2 THEN 'FREEKESAR'
+--            WHEN COALESCE(gross_value,0) <= 2
+--                 AND (LOWER(universal_product_name) NOT LIKE '%ghee%'
+--                 OR LOWER(universal_product_name) NOT LIKE '%kesar%') THEN 'OTHERPROMO'
+--            ELSE NULL
+--        END AS promo_type
+--
+--    FROM base
+--
+--),
+--
+--cleaned AS (
+--
+--    SELECT *
+--    FROM mapped
+--    WHERE geo <> 'IGNORE'
+--
+--),
+--
+--order_level AS (
+--
+--    SELECT
+--
+--        order_id,
+--        "date",
+--        geo,
+--        new_repeat,
+--
+--        MAX(CASE WHEN promo_type = 'FREEGHEE' THEN 1 ELSE 0 END) AS freeghee_flag,
+--        MAX(CASE WHEN promo_type = 'FREEKESAR' THEN 1 ELSE 0 END) AS freekesar_flag,
+--        MAX(CASE WHEN promo_type = 'OTHERPROMO' THEN 1 ELSE 0 END) AS otherpromo_flag,
+--
+--        SUM(discount) AS order_discount,
+--        SUM(mrp) AS order_mrp
+--
+--    FROM cleaned
+--
+--    GROUP BY 1,2,3,4
+--
+--),
+--
+--final AS (
+--
+--    SELECT
+--
+--        "date",
+--        geo,
+--
+--        /* ---------------- FREEGHEE ---------------- */
+--        COALESCE(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP37_D2C_FREEGHEE_NEW_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freeghee_flag=1 AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP38_D2C_FREEGHEE_REPEAT_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN freeghee_flag=1 THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freeghee_flag=1 THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP39_D2C_FREEGHEE_PROMO_PCT",
+--
+--        /* ---------------- FREEKESAR ---------------- */
+--        COALESCE(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP37_D2C_FREEKESAR_NEW_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freekesar_flag=1 AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP38_D2C_FREEKESAR_REPEAT_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN freekesar_flag=1 THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN freekesar_flag=1 THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP39_D2C_FREEKESAR_PROMO_PCT",
+--
+--        /* ---------------- OTHERPROMO ---------------- */
+--        COALESCE(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP37_D2C_OTHERPROMO_NEW_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN otherpromo_flag=1 AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP38_D2C_OTHERPROMO_REPEAT_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN otherpromo_flag=1 THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN otherpromo_flag=1 THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP39_D2C_OTHERPROMO_PROMO_PCT",
+--
+--        /* ---------------- TOTAL PROMO ---------------- */
+--        COALESCE(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='NEW' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='NEW' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP40_D2C_NEW_ALL_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='REPEAT' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) AND new_repeat='REPEAT' THEN order_mrp ELSE 0 END),0),0)*100 AS "GRP40_D2C_REPEAT_ALL_PROMO_PCT",
+--        COALESCE(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN (freeghee_flag=1 OR freekesar_flag=1 OR otherpromo_flag=1) THEN order_mrp ELSE 0 END),0),0)*100 AS "D2C_ALL_PROMO_PCT"
+--
+--    FROM order_level
+--    GROUP BY 1,2
+--
+--)
+--
+--SELECT *
+--FROM final
+--ORDER BY "date", geo
+--
+--);
 
 
 
@@ -1951,7 +1907,7 @@ ORDER BY "date", geo
 -- 8. OTHERS
 /*-------------------------------------------------------------------------*/
 
-CREATE TABLE kapiva_mrd.kapiva_d2c_savings_pct_orders_1stjan2025_31stmar2026 AS (
+CREATE TABLE kapiva_mrd.kapiva_d2c_savings_pct_orders_1stjan2025_30thapril2026 AS (
 
 WITH base AS (
 
@@ -1967,7 +1923,7 @@ WITH base AS (
 
     FROM kapiva_orders_mmm.kapiva_d2c_orders
 
-    WHERE order_date BETWEEN '2025-01-01' AND '2026-03-31'
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
       AND order_status = 'DELIVERED'
 
 ),
@@ -2132,8 +2088,8 @@ final AS (
         COALESCE(SUM(CASE WHEN product_bucket='Others' THEN order_discount ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Others' THEN order_gross_value ELSE 0 END),0),0)*100 AS "GRP43_D2C_OTHERS_SAVINGS_PCT",
 
         -- TOTAL VARIABLES 
-        COALESCE(SUM(CASE WHEN new_repeat='NEW' THEN order_discount ELSE 0 END) / NULLIF( SUM(CASE WHEN new_repeat='NEW' THEN order_gross_value ELSE 0 END),0),0) * 100 AS "GRP43_D2C_NEW_ALL_SAVINGS_PCT",
-        COALESCE(SUM(CASE WHEN new_repeat='REPEAT' THEN order_discount ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='REPEAT' THEN order_gross_value ELSE 0 END),0),0) * 100 AS "GRP43_D2C_REPEAT_ALL_SAVINGS_PCT",
+        COALESCE(SUM(CASE WHEN new_repeat='NEW' THEN order_discount ELSE 0 END) / NULLIF( SUM(CASE WHEN new_repeat='NEW' THEN order_gross_value ELSE 0 END),0),0) * 100 AS "GRP76_D2C_NEW_ALL_SAVINGS_PCT",
+        COALESCE(SUM(CASE WHEN new_repeat='REPEAT' THEN order_discount ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='REPEAT' THEN order_gross_value ELSE 0 END),0),0) * 100 AS "GRP76_D2C_REPEAT_ALL_SAVINGS_PCT",
         COALESCE(SUM(order_discount) /NULLIF(SUM(order_gross_value),0),0) * 100 AS "D2C_ALL_SAVINGS_PCT"
     FROM order_level
     GROUP BY 1,2
@@ -2145,5 +2101,424 @@ FROM final
 ORDER BY "date", geo
 
 );
+
+
+/*-------------------------------------------------------------------------*/
+-- 22. D2C FREEBIE DISCOUNT SPLIT TABLE (GRP 44,45,46)
+
+
+CREATE TABLE kapiva_mrd.kapiva_d2c_freebie_pct_1stjan2025_30thapr2026 AS (
+
+WITH base AS (
+
+    SELECT
+        f.order_date AS "date",
+
+        CASE
+            WHEN d.state_name='Karnataka' THEN 'Karnataka'
+            WHEN d.state_name IN ('Delhi','Uttarakhand','Haryana','Uttar Pradesh') THEN 'Delhi_UP_H'
+            WHEN d.state_name IN ('Punjab','Himachal Pradesh','Jammu & Kashmir','Chandigarh') THEN 'PB_HP_JK'
+            WHEN d.state_name IN ('Tamil Nadu','Pondicherry','Puducherry') THEN 'Tamil_Nadu'
+            WHEN d.state_name IN ('Gujarat','Dadra and Nagar Haveli','Dadra And Nagar Haveli','Daman Diu','Daman & Diu') THEN 'Gujarat'
+            WHEN d.state_name='West Bengal' THEN 'West_Bengal'
+            WHEN d.state_name='Rajasthan' THEN 'Rajasthan'
+            WHEN d.state_name='Kerala' THEN 'Kerala'
+            WHEN LOWER(d.state_name) IN ('orissa','odisha') THEN 'Odisha'
+            WHEN d.state_name IN ('Maharashtra','Goa') THEN 'Maha'
+            WHEN d.state_name IN ('TELANGANA','Telangana','Andhra Pradesh','ANDHRA PRADESH') THEN 'APT'
+            WHEN d.state_name IN ('Bihar','Jharkhand') THEN 'BiharJ'
+            WHEN d.state_name IN ('Madhya Pradesh','Chhattisgarh') THEN 'MP'
+            WHEN d.state_name IN ('Assam','Manipur','Arunachal Pradesh','Meghalaya','Nagaland','Tripura','Mizoram','Sikkim') THEN 'NE'
+            ELSE NULL
+        END AS geo,
+
+        d.new_repeat,
+
+        CASE
+            WHEN LOWER(f.product_name_uc) LIKE '%dia free%'
+              OR LOWER(f.product_name_uc) LIKE '%dia juice%'
+              OR LOWER(f.product_name_uc) LIKE '%dia%'
+                THEN 'Dia_Free'
+
+            WHEN LOWER(f.product_name_uc) LIKE '%shilajit gold%'
+                THEN 'Shilajit_Gold'
+
+            WHEN LOWER(f.product_name_uc) LIKE '%himalaya shilajit%'
+              OR LOWER(f.product_name_uc) LIKE '%shilajit energy%'
+              OR LOWER(f.product_name_uc)='shilajit'
+              OR LOWER(f.product_name_uc) LIKE '% shilajit%'
+                THEN 'Himalaya_Shilajit'
+
+            WHEN LOWER(f.product_name_uc) LIKE '%cholest fit%'
+                THEN 'Cholest_Fit'
+
+            WHEN LOWER(f.product_name_uc) LIKE '%bpcare%'
+              OR LOWER(f.product_name_uc) LIKE '%bp care%'
+                THEN 'BP_Care'
+
+            WHEN LOWER(f.product_name_uc) LIKE '%livercare%'
+              OR LOWER(f.product_name_uc) LIKE '%liver care%'
+                THEN 'Liver_Care'
+
+            WHEN LOWER(f.product_name_uc) LIKE '%shatavari%'
+                THEN 'Shatavari'
+
+            ELSE 'Others'
+        END AS product_bucket,
+
+        COALESCE(f.ld_split,0) AS ld_split,
+        COALESCE(f.cd_split,0) AS cd_split,
+        COALESCE(f.sc_split,0) AS sc_split,
+        COALESCE(f.pd_split,0) AS pd_split,
+        COALESCE(f.mrp,0)      AS mrp
+
+    FROM kapiva_orders_mmm.kapiva_metabase_freebie_discount_split f
+
+    INNER JOIN (
+        SELECT DISTINCT
+            order_id,
+            state_name,
+            new_repeat
+        FROM kapiva_orders_mmm.kapiva_d2c_orders
+        WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30'
+          AND LOWER(order_status)='delivered'
+    ) d
+        ON f.order_id=d.order_id
+
+    WHERE f.order_date BETWEEN '2025-01-01' AND '2026-04-30'
+),
+
+final AS (
+
+    SELECT
+
+        "date",
+        geo,
+
+        -- LD SPLIT VARIABLES
+        COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_DIAFREE_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_DIAFREE_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_DIAFREE_ALL_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_SHILAJIT_GOLD_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_SHILAJIT_GOLD_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_SHILAJIT_GOLD_ALL_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_HIMALAYA_SHILAJIT_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_HIMALAYA_SHILAJIT_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_HIMALAYA_SHILAJIT_ALL_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_CHOLEST_FIT_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_CHOLEST_FIT_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_CHOLEST_FIT_ALL_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_BPCARE_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_BPCARE_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='BP_Care' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='BP_Care' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_BPCARE_ALL_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_LIVERCARE_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_LIVERCARE_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_LIVERCARE_ALL_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_SHATAVARI_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_SHATAVARI_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Shatavari' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Shatavari' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_SHATAVARI_ALL_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_OTHERS_NEW_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0)*100 AS "GRP44_D2C_NMD_OTHERS_REPEAT_LD_SPLIT_PCT",
+        COALESCE(SUM(CASE WHEN product_bucket='Others' THEN ld_split ELSE 0 END)/NULLIF(SUM(CASE WHEN product_bucket='Others' THEN mrp ELSE 0 END),0),0)*100 AS "GRP45_D2C_NMD_OTHERS_ALL_LD_SPLIT_PCT",
+
+        
+        /* ========================= CD SPLIT % ========================= */
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_DIAFREE_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_DIAFREE_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_DIAFREE_ALL_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_SHILAJIT_GOLD_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_SHILAJIT_GOLD_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_SHILAJIT_GOLD_ALL_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_HIMALAYA_SHILAJIT_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_HIMALAYA_SHILAJIT_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_HIMALAYA_SHILAJIT_ALL_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_CHOLEST_FIT_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_CHOLEST_FIT_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_CHOLEST_FIT_ALL_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_BPCARE_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_BPCARE_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_BPCARE_ALL_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_LIVERCARE_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_LIVERCARE_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_LIVERCARE_ALL_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_SHATAVARI_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_SHATAVARI_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_SHATAVARI_ALL_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_OTHERS_NEW_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP46_D2C_NMD_OTHERS_REPEAT_CD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP47_D2C_NMD_OTHERS_ALL_CD_SPLIT_PCT",
+
+
+		/* ========================= SC SPLIT % ========================= */
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_DIAFREE_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_DIAFREE_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_DIAFREE_ALL_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_SHILAJIT_GOLD_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_SHILAJIT_GOLD_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_SHILAJIT_GOLD_ALL_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_HIMALAYA_SHILAJIT_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_HIMALAYA_SHILAJIT_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_HIMALAYA_SHILAJIT_ALL_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_CHOLEST_FIT_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_CHOLEST_FIT_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_CHOLEST_FIT_ALL_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_BPCARE_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_BPCARE_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_BPCARE_ALL_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_LIVERCARE_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_LIVERCARE_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_LIVERCARE_ALL_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_SHATAVARI_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_SHATAVARI_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_SHATAVARI_ALL_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_OTHERS_NEW_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP48_D2C_NMD_OTHERS_REPEAT_SC_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP49_D2C_NMD_OTHERS_ALL_SC_SPLIT_PCT",
+		
+		/* ========================= PD SPLIT % ========================= */
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_DIAFREE_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_DIAFREE_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_DIAFREE_ALL_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_SHILAJIT_GOLD_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_SHILAJIT_GOLD_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_SHILAJIT_GOLD_ALL_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_HIMALAYA_SHILAJIT_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_HIMALAYA_SHILAJIT_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_HIMALAYA_SHILAJIT_ALL_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_CHOLEST_FIT_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_CHOLEST_FIT_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_CHOLEST_FIT_ALL_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_BPCARE_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_BPCARE_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_BPCARE_ALL_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_LIVERCARE_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_LIVERCARE_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_LIVERCARE_ALL_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_SHATAVARI_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_SHATAVARI_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_SHATAVARI_ALL_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_OTHERS_NEW_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP50_D2C_NMD_OTHERS_REPEAT_PD_SPLIT_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP51_D2C_NMD_OTHERS_ALL_PD_SPLIT_PCT",
+   
+		
+		/* ========================= TOTAL FREEBIE % ========================= */
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_DIAFREE_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_DIAFREE_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Dia_Free' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Dia_Free' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_DIAFREE_ALL_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_SHILAJIT_GOLD_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_SHILAJIT_GOLD_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_SHILAJIT_GOLD_ALL_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_HIMALAYA_SHILAJIT_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_HIMALAYA_SHILAJIT_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_HIMALAYA_SHILAJIT_ALL_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_CHOLEST_FIT_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_CHOLEST_FIT_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Cholest_Fit' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_CHOLEST_FIT_ALL_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_BPCARE_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_BPCARE_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='BP_Care' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='BP_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_BPCARE_ALL_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_LIVERCARE_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_LIVERCARE_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Liver_Care' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Liver_Care' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_LIVERCARE_ALL_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_SHATAVARI_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_SHATAVARI_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Shatavari' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Shatavari' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_SHATAVARI_ALL_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_OTHERS_NEW_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' AND new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP52_D2C_NMD_OTHERS_REPEAT_DISCOUNT_FREEBIE_PCT",
+		COALESCE(SUM(CASE WHEN product_bucket='Others' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN product_bucket='Others' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP53_D2C_NMD_OTHERS_ALL_DISCOUNT_FREEBIE_PCT",		
+		
+		
+		/* ========================= OVERALL VARIABLES ========================= */
+
+        /* ---------- NEW ---------- */
+        COALESCE(SUM(CASE WHEN new_repeat='NEW' THEN ld_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_NEW_LD_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='NEW' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_NEW_CD_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='NEW' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_NEW_SC_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='NEW' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_NEW_PD_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='NEW' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='NEW' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP55_D2C_NMD_NEW_DISCOUNT_FREEBIE_SPLIT",
+
+        /* ---------- REPEAT ---------- */
+        COALESCE(SUM(CASE WHEN new_repeat='REPEAT' THEN ld_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_REPEAT_LD_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='REPEAT' THEN cd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_REPEAT_CD_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='REPEAT' THEN sc_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_REPEAT_SC_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='REPEAT' THEN pd_split ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP54_D2C_NMD_REPEAT_PD_SPLIT",
+        COALESCE(SUM(CASE WHEN new_repeat='REPEAT' THEN (ld_split + cd_split + sc_split + pd_split) ELSE 0 END) / NULLIF(SUM(CASE WHEN new_repeat='REPEAT' THEN mrp ELSE 0 END),0),0) * 100 AS "GRP55_D2C_NMD_REPEAT_DISCOUNT_FREEBIE_SPLIT",
+
+        /* ---------- ALL ---------- */
+        COALESCE(SUM(ld_split) / NULLIF(SUM(mrp),0),0) * 100 AS "GRP56_D2C_NMD_ALL_LD_SPLIT",
+        COALESCE(SUM(cd_split) / NULLIF(SUM(mrp),0),0) * 100 AS "GRP56_D2C_NMD_ALL_CD_SPLIT",
+        COALESCE(SUM(sc_split) / NULLIF(SUM(mrp),0),0) * 100 AS "GRP56_D2C_NMD_ALL_SC_SPLIT",
+        COALESCE(SUM(pd_split) / NULLIF(SUM(mrp),0),0) * 100 AS "GRP56_D2C_NMD_ALL_PD_SPLIT",
+        COALESCE(SUM(ld_split + cd_split + sc_split + pd_split) / NULLIF(SUM(mrp),0),0) * 100 AS "D2C_NMD_ALL_TOTAL_FREEBIE"
+		
+	FROM base
+    WHERE geo IS NOT NULL
+    GROUP BY "date", geo
+	)
+	
+SELECT *
+FROM FINAL
+ORDER BY "date", geo
+);
+
+
+/*-------------------------------------------------------------------------*/
+-- 23. FLIPKART MINUTES NATIONAL ORDERS TABLE (GRP 71)
+
+CREATE TABLE kapiva_mrd.kapiva_flipkart_minutes_nogeo_orders_1stjan2025_30thapril2026 AS (
+
+WITH base AS (
+    SELECT
+        order_date AS "date",
+        universal_product_name,
+        COALESCE(total_quantity,0) AS quantity
+    FROM kapiva_orders_mmm.kapiva_metabase_flipkart_nr_orders
+    WHERE portal = 'FK Minutes' AND order_date BETWEEN '2025-01-01' AND '2026-04-30'
+),
+
+mapped AS (
+    SELECT
+        "date",
+        quantity,
+        CASE
+            WHEN LOWER(universal_product_name) LIKE '%dia free%' OR LOWER(universal_product_name) LIKE '%dia juice%' OR LOWER(universal_product_name) LIKE '%dia%' THEN 'Dia_Free'
+            WHEN LOWER(universal_product_name) LIKE '%shilajit gold%' THEN 'Shilajit_Gold'
+            WHEN LOWER(universal_product_name) LIKE '%himalaya shilajit%' OR LOWER(universal_product_name) LIKE '%shilajit energy%' OR LOWER(universal_product_name)='shilajit' OR LOWER(universal_product_name) LIKE '% shilajit%' THEN 'Himalaya_Shilajit'
+            WHEN LOWER(universal_product_name) LIKE '%cholest fit%' THEN 'Cholest_Fit'
+            WHEN LOWER(universal_product_name) LIKE '%bpcare%' OR LOWER(universal_product_name) LIKE '%bp care%' THEN 'BP_Care'
+            WHEN LOWER(universal_product_name) LIKE '%livercare%' OR LOWER(universal_product_name) LIKE '%liver care%' THEN 'Liver_Care'
+            WHEN LOWER(universal_product_name) LIKE '%shatavari%' THEN 'Shatavari'
+            ELSE 'Others'
+        END AS product_bucket
+    FROM base
+),
+
+final AS (
+    SELECT
+        "date",
+        
+        -- PRODUCT CATEGORY ORDERS
+        SUM(CASE WHEN product_bucket='Dia_Free' THEN quantity ELSE 0 END) AS "GRP71_FKM_DIAFREE_ORDERS_NOGEO",
+        SUM(CASE WHEN product_bucket='Shilajit_Gold' THEN quantity ELSE 0 END) AS "GRP71_FKM_SHILAJITGOLD_ORDERS_NOGEO",
+        SUM(CASE WHEN product_bucket='Himalaya_Shilajit' THEN quantity ELSE 0 END) AS "GRP71_FKM_HIMALAYASHILAJIT_ORDERS_NOGEO",
+        SUM(CASE WHEN product_bucket='Cholest_Fit' THEN quantity ELSE 0 END) AS "GRP71_FKM_CHOLESTFIT_ORDERS_NOGEO",
+        SUM(CASE WHEN product_bucket='BP_Care' THEN quantity ELSE 0 END) AS "GRP71_FKM_BPCARE_ORDERS_NOGEO",
+        SUM(CASE WHEN product_bucket='Liver_Care' THEN quantity ELSE 0 END) AS "GRP71_FKM_LIVERCARE_ORDERS_NOGEO",
+        SUM(CASE WHEN product_bucket='Shatavari' THEN quantity ELSE 0 END) AS "GRP71_FKM_SHATAVARI_ORDERS_NOGEO",
+        SUM(CASE WHEN product_bucket='Others' THEN quantity ELSE 0 END) AS "GRP71_FKM_OTHERS_ORDERS_NOGEO",
+
+        -- TOTAL 
+        SUM(quantity) AS "FKM_ALL_ORDERS_NOGEO"
+
+    FROM mapped
+    GROUP BY "date"
+)
+SELECT *
+FROM final
+ORDER BY "date"
+);
+
+
+
+
+/*-------------------------------------------------------------------------*/
+-- 24. D2C PROMO ORDERS TABLE (GRP 72,73,74,75)
+
+CREATE TABLE kapiva_mrd.kapiva_d2c_promo_orders_1stjan2025_30thapril2026 AS (
+
+WITH base AS (
+    SELECT
+        order_date AS "date",
+        order_id,
+        state_name AS raw_geo,
+        new_repeat,
+        universal_product_name,
+        orders,
+        gross_value
+    FROM kapiva_orders_mmm.kapiva_d2c_orders
+    WHERE order_date BETWEEN '2025-01-01' AND '2026-04-30' AND order_status = 'DELIVERED' AND gross_value <= 2
+),
+
+mapped AS (
+    SELECT
+        "date",
+        CASE
+            WHEN raw_geo IS NULL OR TRIM(raw_geo)='' THEN 'IGNORE'
+            WHEN raw_geo='Karnataka' THEN 'Karnataka'
+            WHEN raw_geo IN ('Delhi','Uttarakhand','Haryana','Uttar Pradesh') THEN 'Delhi_UP_H'
+            WHEN raw_geo IN ('Punjab','Himachal Pradesh','Jammu & Kashmir','Chandigarh') THEN 'PB_HP_JK'
+            WHEN raw_geo IN ('Tamil Nadu','Pondicherry','Puducherry') THEN 'Tamil_Nadu'
+            WHEN raw_geo IN ('Gujarat','Dadra and Nagar Haveli','Dadra And Nagar Haveli','Daman Diu','Daman & Diu') THEN 'Gujarat'
+            WHEN raw_geo='West Bengal' THEN 'West_Bengal'
+            WHEN raw_geo='Rajasthan' THEN 'Rajasthan'
+            WHEN raw_geo='Kerala' THEN 'Kerala'
+            WHEN LOWER(raw_geo) IN ('orissa','odisha') THEN 'Odisha'
+            WHEN raw_geo IN ('Maharashtra','Goa') THEN 'Maha'
+            WHEN raw_geo IN ('TELANGANA','Telangana','Andhra Pradesh','ANDHRA PRADESH') THEN 'APT'
+            WHEN raw_geo IN ('Bihar','Jharkhand') THEN 'BiharJ'
+            WHEN raw_geo IN ('Madhya Pradesh','Chhattisgarh') THEN 'MP'
+            WHEN raw_geo IN ('Assam','Manipur','Arunachal Pradesh','Meghalaya','Nagaland','Tripura','Mizoram','Sikkim') THEN 'NE'
+            ELSE 'IGNORE'
+        END AS geo,
+
+        new_repeat,
+
+        CASE
+            WHEN LOWER(universal_product_name) LIKE '%ghee%' THEN 'Ghee'
+            WHEN LOWER(universal_product_name) LIKE '%kesar%' THEN 'Kesar'
+            ELSE 'OtherPromo'
+        END AS promo_bucket,
+
+        orders
+    FROM base
+),
+
+final AS (
+    SELECT
+
+        "date",
+        geo,
+
+        /* ========================= GHEE ========================= */
+        SUM(CASE WHEN promo_bucket='Ghee' AND new_repeat='NEW' THEN orders ELSE 0 END) AS "GRP72_D2C_NMD_GHEE_NEW_ORDERS_PROMO",
+        SUM(CASE WHEN promo_bucket='Ghee' AND new_repeat='REPEAT' THEN orders ELSE 0 END) AS "GRP73_D2C_NMD_GHEE_REPEAT_ORDERS_PROMO",
+        SUM(CASE WHEN promo_bucket='Ghee' THEN orders ELSE 0 END) AS "GRP74_D2C_NMD_GHEE_ALL_ORDERS_PROMO",
+
+        /* ========================= KESAR ========================= */
+        SUM(CASE WHEN promo_bucket='Kesar' AND new_repeat='NEW' THEN orders ELSE 0 END) AS "GRP72_D2C_NMD_KESAR_NEW_ORDERS_PROMO",
+        SUM(CASE WHEN promo_bucket='Kesar' AND new_repeat='REPEAT' THEN orders ELSE 0 END) AS "GRP73_D2C_NMD_KESAR_REPEAT_ORDERS_PROMO",
+        SUM(CASE WHEN promo_bucket='Kesar' THEN orders ELSE 0 END) AS "GRP74_D2C_NMD_KESAR_ALL_ORDERS_PROMO",
+
+        /* ========================= OTHER PROMO ========================= */
+        SUM(CASE WHEN promo_bucket='OtherPromo' AND new_repeat='NEW' THEN orders ELSE 0 END) AS "GRP72_D2C_NMD_OTHERPROMO_NEW_ORDERS_PROMO",
+        SUM(CASE WHEN promo_bucket='OtherPromo' AND new_repeat='REPEAT' THEN orders ELSE 0 END) AS "GRP73_D2C_NMD_OTHERPROMO_REPEAT_ORDERS_PROMO",
+        SUM(CASE WHEN promo_bucket='OtherPromo' THEN orders ELSE 0 END) AS "GRP74_D2C_NMD_OTHERPROMO_ALL_ORDERS_PROMO",
+        
+        
+        -- TOTAL 
+        SUM(CASE WHEN promo_bucket IN ('Ghee','Kesar','OtherPromo') AND new_repeat='NEW' THEN orders ELSE 0 END) AS "GRP75_D2C_NMD_PROMO_ORDERS_NEW_ALL",
+        SUM(CASE WHEN promo_bucket IN ('Ghee','Kesar','OtherPromo') AND new_repeat='REPEAT' THEN orders ELSE 0 END) AS "GRP75_D2C_NMD_PROMO_ORDERS_REPEAT_ALL",
+        SUM(CASE WHEN promo_bucket IN ('Ghee','Kesar','OtherPromo') THEN orders ELSE 0 END) AS "D2C_NMD_PROMO_ORDERS_ALL"        
+
+    FROM mapped
+    WHERE geo <> 'IGNORE'
+    GROUP BY 1,2
+)
+
+SELECT *
+FROM final
+ORDER BY "date", geo
+
+);
+
+
+
+
+
+
+
+
+
 
 
