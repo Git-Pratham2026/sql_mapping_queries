@@ -1,0 +1,66 @@
+name: Mirror Repository
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  delete:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone source repository (bare)
+        run: |
+          git clone --bare \
+            https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git \
+            mirror.git
+
+      - name: Configure backup remote
+        env:
+          BACKUP_PAT: ${{ secrets.BACKUP_PAT }}
+          BACKUP_REPO: ${{ secrets.BACKUP_REPO }}
+        run: |
+          cd mirror.git
+          git remote add backup \
+            https://x-access-token:${BACKUP_PAT}@github.com/${BACKUP_REPO}
+
+      - name: Fetch latest refs
+        run: |
+          cd mirror.git
+          git fetch origin --prune --tags
+
+      - name: Push branches and tags (retry up to 5 times)
+        run: |
+          cd mirror.git
+
+          for i in 1 2 3 4 5
+          do
+            git push backup --prune \
+              'refs/heads/*:refs/heads/*' \
+              'refs/tags/*:refs/tags/*' && break
+
+            echo "Push failed (attempt $i). Retrying in 15 seconds..."
+            sleep 15
+
+            if [ "$i" -eq 5 ]; then
+              echo "Backup failed."
+              exit 1
+            fi
+          done
+
+      - name: Push Git LFS objects (if used)
+        run: |
+          cd mirror.git
+
+          if command -v git-lfs >/dev/null 2>&1; then
+            git lfs fetch --all || true
+            git lfs push backup --all || true
+          fi
