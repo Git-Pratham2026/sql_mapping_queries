@@ -74,6 +74,8 @@ COALESCE(SUM(CASE WHEN product = 'roll_on' AND new_customers = 0 AND freebie IS 
 COALESCE(SUM(CASE WHEN product = 'spray' AND new_customers = 1 AND freebie IS NULL THEN metric ELSE 0 END),0) AS "GRP7_D2C_PRIMARY_Y_PD_SPRAY_PTYPE_NEW",
 COALESCE(SUM(CASE WHEN product = 'spray' AND new_customers = 0 AND freebie IS NULL THEN metric ELSE 0 END),0) AS "GRP7_D2C_PRIMARY_Y_PD_SPRAY_PTYPE_REPEAT",
 
+COALESCE(SUM(CASE WHEN new_customers = 1 AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP15_D2C_PRIMARY_NMD_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN new_customers = 0 AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP15_D2C_PRIMARY_NMD_PTYPE_REPEAT_FREEBIE",
 
 COALESCE(SUM(CASE WHEN product = 'body_wash' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP8_D2C_PRIMARY_NMD_PD_BODY_WASH_FREEBIE",
 COALESCE(SUM(CASE WHEN product = 'bone_tablets' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP8_D2C_PRIMARY_NMD_PD_BONE_TABLETS_FREEBIE",
@@ -85,9 +87,28 @@ COALESCE(SUM(CASE WHEN product = 'pain_healing_cream' AND freebie = 'YES' THEN m
 COALESCE(SUM(CASE WHEN product = 'roll_on' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP8_D2C_PRIMARY_NMD_PD_ROLL_ON_FREEBIE",
 COALESCE(SUM(CASE WHEN product = 'spray' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP8_D2C_PRIMARY_NMD_PD_SPRAY_FREEBIE",
 
-COALESCE(SUM(CASE WHEN freebie = 'YES' THEN metric ELSE 0 END),0) AS "D2C_PRIMARY_NMD_FREEBIE_ALL",
+COALESCE(SUM(CASE WHEN product = 'body_wash' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_BODY_WASH_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'body_wash' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_BODY_WASH_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'bone_tablets' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_BONE_TABLETS_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'bone_tablets' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_BONE_TABLETS_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'joint_tablet' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_JOINT_TABLET_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'joint_tablet' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_JOINT_TABLET_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'nerve' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_NERVE_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'nerve' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_NERVE_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'oil' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_OIL_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'oil' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_OIL_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'others' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_OTHERS_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'others' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_OTHERS_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'pain_healing_cream' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_PAIN_HEALING_CREAM_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'pain_healing_cream' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_PAIN_HEALING_CREAM_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'roll_on' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_ROLL_ON_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'roll_on' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_ROLL_ON_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'spray' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_SPRAY_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'spray' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP16_D2C_PRIMARY_NMD_PD_SPRAY_PTYPE_REPEAT_FREEBIE",
+
+COALESCE(SUM(CASE WHEN freebie = 'YES' THEN metric ELSE 0 END),0) AS "TOTAL_D2C_PRIMARY_NMD_FREEBIE_ALL",
 --d2c all
-COALESCE(SUM(metric), 0) AS "TOTAL_D2C_PRIMARY_Y_ALL"
+COALESCE(SUM(CASE WHEN freebie IS NULL THEN metric ELSE 0 END), 0) AS "TOTAL_D2C_PRIMARY_Y_ALL"
  
 FROM pivot
   GROUP BY "Date", "Geo"
@@ -151,16 +172,27 @@ COALESCE(SUM(CASE WHEN product = 'bone_tablets' AND new_customers = 0 AND freebi
 COALESCE(SUM(CASE WHEN product = 'nerve' AND new_customers = 1 AND freebie IS NULL THEN metric ELSE 0 END),0) AS "GRP11_D2C_SECONDARY_Y_PD_NERVE_PTYPE_NEW",
 COALESCE(SUM(CASE WHEN product = 'nerve' AND new_customers = 0 AND freebie IS NULL THEN metric ELSE 0 END),0) AS "GRP11_D2C_SECONDARY_Y_PD_NERVE_PTYPE_REPEAT",
 
+COALESCE(SUM(CASE WHEN new_customers = 1 AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP17_D2C_SECONDARY_NMD_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN new_customers = 0 AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP17_D2C_SECONDARY_NMD_PTYPE_REPEAT_FREEBIE",
+
 --freebies
 COALESCE(SUM(CASE WHEN product = 'bone_tablets' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP12_D2C_SECONDARY_NMD_PD_BONE_TABLETS_FREEBIE",
 COALESCE(SUM(CASE WHEN product = 'nerve' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP12_D2C_SECONDARY_NMD_PD_NERVE_FREEBIE",
 COALESCE(SUM(CASE WHEN product = 'body_wash' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP12_D2C_SECONDARY_NMD_PD_BODY_WASH_FREEBIE",
 COALESCE(SUM(CASE WHEN product = 'roll_on' AND freebie = 'YES' THEN metric ELSE 0 END),0) AS "GRP12_D2C_SECONDARY_NMD_PD_ROLL_ON_FREEBIE",
 
-COALESCE(SUM(CASE WHEN  freebie = 'YES' THEN metric ELSE 0 END),0) AS "D2C_SECONDARY_NMD_FREEBIE_ALL",
+COALESCE(SUM(CASE WHEN product = 'bone_tablets' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_BONE_TABLETS_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'bone_tablets' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_BONE_TABLETS_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'nerve' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_NERVE_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'nerve' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_NERVE_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'body_wash' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_BODY_WASH_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'body_wash' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_BODY_WASH_PTYPE_REPEAT_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'roll_on' AND freebie = 'YES' AND new_customers = 1 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_ROLL_ON_PTYPE_NEW_FREEBIE",
+COALESCE(SUM(CASE WHEN product = 'roll_on' AND freebie = 'YES' AND new_customers = 0 THEN metric ELSE 0 END),0) AS "GRP18_D2C_SECONDARY_NMD_PD_ROLL_ON_PTYPE_REPEAT_FREEBIE",
+
+COALESCE(SUM(CASE WHEN  freebie = 'YES' THEN metric ELSE 0 END),0) AS "TOTAL_D2C_SECONDARY_NMD_FREEBIE_ALL",
 --d2c all
---d2c all
-COALESCE(SUM(metric), 0) AS "TOTAL_D2C_SECONDARY_Y_ALL"
+COALESCE(SUM(CASE WHEN freebie IS NULL THEN metric ELSE 0 END), 0) AS "TOTAL_D2C_SECONDARY_Y_ALL"
  
 FROM pivot
   GROUP BY "Date", "Geo"
@@ -477,3 +509,42 @@ COALESCE(SUM(CASE WHEN platform = 'WhatsApp Service' THEN price ELSE 0 END),0) A
 
 
 
+create table public.ds8_google_national as (
+WITH geo_data AS (
+    SELECT 
+      campaign_date as "Date",
+      campaign_type,
+      campaign,
+      product_category,
+      sum(cost) as metric
+    FROM zanskar_gads.zanskar_gads_product_jan25_jul26_national
+    WHERE campaign_date BETWEEN '2025-01-01' AND '2026-07-31'
+    group by campaign_date,campaign_type,campaign,product_category
+  )
+  SELECT 
+    "Date",
+   COALESCE(SUM(CASE WHEN campaign_type = 'Performance Max' THEN metric ELSE 0 END), 0) AS "GRP21_GOOGLE_MD_CMP_TYPE_PERF_MAX_NOGEO",
+COALESCE(SUM(CASE WHEN campaign_type = 'Shopping' THEN metric ELSE 0 END), 0) AS "GRP21_GOOGLE_MD_CMP_TYPE_SHOPPING_NOGEO",
+
+COALESCE(SUM(CASE WHEN product_category = 'bone_tablets' THEN metric ELSE 0 END), 0) AS "GRP20_GOOGLE_MD_PD_BONE_TABLETS_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'joint_tablet' THEN metric ELSE 0 END), 0) AS "GRP20_GOOGLE_MD_PD_JOINT_TABLET_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'oil' THEN metric ELSE 0 END), 0) AS "GRP20_GOOGLE_MD_PD_OIL_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'others' THEN metric ELSE 0 END), 0) AS "GRP20_GOOGLE_MD_PD_OTHERS_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'Pain_Healing_Cream' THEN metric ELSE 0 END), 0) AS "GRP20_GOOGLE_MD_PD_PAIN_HEALING_CREAM_NOGEO",
+
+COALESCE(SUM(CASE WHEN product_category = 'bone_tablets' AND campaign_type = 'Performance Max' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_PERF_MAX_PD_BONE_TABLETS_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'bone_tablets' AND campaign_type = 'Shopping' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_SHOPPING_PD_BONE_TABLETS_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'joint_tablet' AND campaign_type = 'Performance Max' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_PERF_MAX_PD_JOINT_TABLET_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'joint_tablet' AND campaign_type = 'Shopping' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_SHOPPING_PD_JOINT_TABLET_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'oil' AND campaign_type = 'Performance Max' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_PERF_MAX_PD_OIL_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'oil' AND campaign_type = 'Shopping' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_SHOPPING_PD_OIL_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'others' AND campaign_type = 'Performance Max' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_PERF_MAX_PD_OTHERS_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'others' AND campaign_type = 'Shopping' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_SHOPPING_PD_OTHERS_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'Pain_Healing_Cream' AND campaign_type = 'Performance Max' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_PERF_MAX_PD_PAIN_HEALING_CREAM_NOGEO",
+COALESCE(SUM(CASE WHEN product_category = 'Pain_Healing_Cream' AND campaign_type = 'Shopping' THEN metric ELSE 0 END), 0) AS "GRP22_GOOGLE_MD_CMP_TYPE_SHOPPING_PD_PAIN_HEALING_CREAM_NOGEO",
+
+COALESCE(SUM(metric), 0) AS "TOTAL_GOOGLE_MD_ALL_NOGEO"
+  FROM geo_data
+  GROUP BY "Date"
+  ORDER BY "Date"
+)
