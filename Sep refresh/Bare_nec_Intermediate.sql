@@ -136,7 +136,7 @@ CREATE TABLE public.ds3_swiggy_ads AS (
 );
 
 CREATE TABLE public.ds4_blinkit_product_listing_ads AS (
-    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLKT_PRODUCT_LISTING_MD_SPENDS_NOGEO"
+    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLINKIT_PRODUCT_LISTING_MD_SPENDS_NOGEO"
     FROM bare_nec_other_ads.bare_nec_blinkit_product_listing
     WHERE campaign_date BETWEEN '2025-01-01' AND '2026-08-31'
     GROUP BY 1
@@ -144,7 +144,7 @@ CREATE TABLE public.ds4_blinkit_product_listing_ads AS (
 );
 
 CREATE TABLE public.ds5_blinkit_banner_listing_ads AS (
-    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLKT_BANNER_LISTING_MD_SPENDS_NOGEO"
+    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLINKIT_BANNER_LISTING_MD_SPENDS_NOGEO"
     FROM bare_nec_other_ads.bare_nec_blinkit_banner_listing
     WHERE campaign_date BETWEEN '2025-01-01' AND '2026-08-31'
     GROUP BY 1
@@ -153,7 +153,7 @@ CREATE TABLE public.ds5_blinkit_banner_listing_ads AS (
 
 
 CREATE TABLE public.ds6_blinkit_product_recommendation_ads AS (
-    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLKT_PRODUCT_RECOMM_MD_SPENDS_NOGEO"
+    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLINKIT_PRODUCT_RECOMM_MD_SPENDS_NOGEO"
     FROM bare_nec_other_ads.bare_nec_blinkit_product_recommendation
     WHERE campaign_date BETWEEN '2025-01-01' AND '2026-08-31'
     GROUP BY 1
@@ -161,7 +161,7 @@ CREATE TABLE public.ds6_blinkit_product_recommendation_ads AS (
 );
 
 CREATE TABLE public.ds7_blinkit_brand_booster_ads AS (
-    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLKT_BRAND_BOOSTER_MD_SPENDS_NOGEO"
+    SELECT campaign_date as "Date",sum(estimated_budget_consumed) as "TOTAL_BLINKIT_BRAND_BOOSTER_MD_SPENDS_NOGEO"
     FROM bare_nec_other_ads.bare_nec_blinkit_brand_booster
     WHERE campaign_date BETWEEN '2025-01-01' AND '2026-08-31'
     GROUP BY 1
